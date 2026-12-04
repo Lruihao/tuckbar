@@ -182,12 +182,24 @@ fn main() {
         .run(|app, event| match event {
             tauri::RunEvent::WindowEvent {
                 event: tauri::WindowEvent::Destroyed,
+                label,
                 ..
             } => {
                 // Closing the settings window keeps the menu bar utility alive;
                 // quitting waits for the window's pending preference writes.
                 if QUITTING.load(Ordering::SeqCst) {
                     app.exit(0);
+                } else {
+                    #[cfg(target_os = "macos")]
+                    if label == "main" {
+                        // Showing the settings window activates the app as a
+                        // regular application. Once its last window is gone,
+                        // return to the menu bar utility's accessory policy so
+                        // no open TuckBar icon remains in the Dock.
+                        let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                    }
+                    #[cfg(not(target_os = "macos"))]
+                    let _ = label;
                 }
             }
             // macOS requests an exit when the last window closes. Refuse it

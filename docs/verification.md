@@ -35,8 +35,9 @@ Driving the real app and reading the status-item window geometry confirmed:
 - Right-clicking the arrow showed `设置…` / `退出 TuckBar`; `设置` opened the 940×641 settings window
   on demand, whose guide read `按住 ⌘ 拖动箭头到目标位置…` / `箭头本身就是折叠标记…`. The tabs read
   通用/配置/外观/关于, the window opened on 通用, and the third 外观 tab rendered the appearance panel.
-  Closing the window left the app running and the menu bar arrow kept folding; the window's
-  展开图标/收起图标 button toggled the bar through the native command.
+  Closing the window left the app running and the menu bar arrow kept folding; the activation policy
+  returned to accessory, so the Dock no longer showed TuckBar as open. The window's 展开图标/收起图标
+  button toggled the bar through the native command.
 - Relaunch restored the saved status-item layout. ⌘-dragging the arrow from x=998 to x=1040 and
   collapsing aligned the hidden spacer to the new position (right edge 1019), kept the arrow
   visible and hid the icons to its left; expanding again showed only the arrow, and auto-fold

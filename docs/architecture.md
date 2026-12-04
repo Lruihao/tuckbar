@@ -97,5 +97,7 @@ The fold state, delay and a single generation counter live in native memory; aut
 short-lived thread per expansion and never polls. Visual updates hop to the main thread, and state
 changes are emitted to the window as `tuckbar:state`.
 The settings window is configured with `create: false` and built from its Tauri window config on demand,
-so the webview only exists while the window is open. The app runs as an accessory (no Dock icon) and
-quitting routes through the window close path so pending preference writes finish.
+so the webview only exists while the window is open. Showing that window activates the app as a
+regular app; destroying it returns the activation policy to accessory, so the Dock does not keep an
+open TuckBar icon. The app therefore runs as an accessory (no Dock icon) while only the menu bar is
+in use, and quitting routes through the window close path so pending preference writes finish.
