@@ -1,0 +1,23 @@
+[
+  {
+    "name": "impeccable",
+    "repository": "pbakaus/impeccable",
+    "path": ".agents/skills/impeccable",
+    "upstreamHeadAtDownload": "2fc5e1459efbbf06d92c7306517c286bf12490cf",
+    "adapted": false
+  },
+  {
+    "name": "skillshare",
+    "repository": "runkids/skillshare",
+    "path": "skills/skillshare",
+    "upstreamHeadAtDownload": "1296b209db4662fe37c1519d23952731f5e33f5b",
+    "adapted": false
+  },
+  {
+    "name": "polish-ui-copy",
+    "repository": "ilemon18/tide",
+    "path": ".ai/skills/polish-ui-copy",
+    "upstreamHeadAtDownload": "97b849a61c6b0fbf2a41f8d30806a122e8c0fff6",
+    "adapted": true
+  }
+]

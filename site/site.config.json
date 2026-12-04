@@ -1,0 +1,74 @@
+{
+  "url": "",
+  "port": 1432,
+  "presentation": {
+    "detailWidth": 1440,
+    "wallRows": 2,
+    "wallSpeedPxPerSecond": 24
+  },
+  "budgets": {
+    "runtimeGzipBytes": 32768,
+    "imageBytes": 1048576
+  },
+  "screenshots": [
+    {
+      "id": "welcome",
+      "label": "欢迎界面",
+      "src": "screenshots/welcome.jpg",
+      "width": 1440,
+      "height": 900,
+      "darkSrc": "screenshots/welcome-dark.jpg"
+    },
+    {
+      "id": "appearance",
+      "label": "外观设置",
+      "src": "screenshots/appearance.jpg",
+      "darkSrc": "screenshots/appearance-dark.jpg",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "configuration",
+      "label": "配置管理",
+      "src": "screenshots/configuration.jpg",
+      "width": 1440,
+      "height": 900,
+      "darkSrc": "screenshots/configuration-dark.jpg"
+    },
+    {
+      "id": "hello",
+      "label": "示例界面",
+      "src": "screenshots/hello.jpg",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "general",
+      "label": "通用设置",
+      "src": "screenshots/general.jpg",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "github": {
+    "cacheTtlMs": 3600000
+  },
+  "faq": [
+    {
+      "question": "支持哪些系统",
+      "answer": "系统要求"
+    },
+    {
+      "question": "如何迁移设置",
+      "answer": "迁移设置说明"
+    },
+    {
+      "question": "如何更新软件",
+      "answer": "软件更新说明"
+    },
+    {
+      "question": "配置数据保存在哪里",
+      "answer": "本地配置说明"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "TuckBar",
+  "identifier": "com.liruihao.tuckbar",
+  "version": "0.1.0",
+  "description": "轻量菜单栏图标收纳工具",
+  "repository": "",
+  "window": { "width": 940, "height": 640, "minWidth": 680, "minHeight": 520, "create": false },
+  "updates": { "enabled": false, "publicKey": "", "endpoint": "" },
+  "budgets": { "initialGzipBytes": 32768, "totalGzipBytes": 65536, "runtimeDependencyLimit": 2 },
+  "category": "Utility",
+  "preferences": { "maxBytes": 131072 },
+  "appearance": {
+    "fontFamilies": [
+      {
+        "id": "system",
+        "label": "系统字体",
+        "family": "-apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Noto Sans\", sans-serif"
+      },
+      {
+        "id": "sans",
+        "label": "无衬线字体",
+        "family": "Arial, \"PingFang SC\", \"Microsoft YaHei\", sans-serif"
+      },
+      { "id": "serif", "label": "衬线字体", "family": "Georgia, \"Songti SC\", \"SimSun\", serif" },
+      {
+        "id": "mono",
+        "label": "等宽字体",
+        "family": "\"SFMono-Regular\", Consolas, \"Liberation Mono\", monospace"
+      },
+      { "id": "custom", "label": "自定义字体", "family": "" }
+    ],
+    "fontWeights": [400, 500, 600, 700],
+    "fontSizes": [12, 13, 14, 15, 16, 18],
+    "defaultFontSize": 14
+  }
+}

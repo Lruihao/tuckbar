@@ -1,0 +1,7 @@
+# Project mode. The CLI creates .skillshare/skills as its managed source.
+# Existing .agents/skills copies remain local until deliberately adopted.
+targets:
+  - name: claude
+    mode: copy
+  - name: codex
+    mode: copy

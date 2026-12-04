@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="TuckBar">
+  <defs>
+    <linearGradient id="tuckbar-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9980c2" />
+      <stop offset="1" stop-color="#6b4a94" />
+    </linearGradient>
+  </defs>
+  <rect x="60" y="60" width="904" height="904" rx="220" fill="url(#tuckbar-bg)" />
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.97" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M360 512h304" stroke-width="46" />
+    <path d="M404 362 512 470 620 362" stroke-width="54" />
+    <path d="m404 662 108-108 108 108" stroke-width="54" />
+  </g>
+</svg>
