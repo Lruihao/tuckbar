@@ -10,6 +10,7 @@ const paths = {
   monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
+  panelTop: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/>',
   fold: '<path d="M12 4v16"/><path d="m5 8 4 4-4 4M19 8l-4 4 4 4"/>',
   unfold: '<path d="M4 12h16"/><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/>',
   pause: '<path d="M8 5v14M16 5v14"/>',

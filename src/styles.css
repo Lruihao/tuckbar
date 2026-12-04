@@ -275,10 +275,6 @@ main {
   margin: 0 auto;
   padding: 72px 40px 56px;
 }
-.menu-mark {
-  color: var(--accent);
-  margin-bottom: 24px;
-}
 .menu-intro {
   color: var(--muted);
   max-width: 46ch;
