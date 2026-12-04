@@ -114,6 +114,8 @@ const zh = {
   收纳范围提示: '箭头本身就是折叠标记；把图标拖到箭头左边即可一起收起。',
   自动收起: '自动收起',
   自动收起说明: '展开后等待一段时间，自动把图标重新收起来。',
+  开机自启动: '开机自启动',
+  开机自启动说明: '登录时自动启动 TuckBar。',
   收起延迟: '收起延迟',
   秒: '{seconds} 秒',
   浏览器不支持菜单栏: '浏览器预览无法控制系统菜单栏。桌面应用中可用。',
@@ -237,6 +239,8 @@ const en: Record<Key, string> = {
   收纳范围提示: 'The arrow itself is the fold marker; drag icons left of it to fold them.',
   自动收起: 'Auto-fold',
   自动收起说明: 'Fold the icons again after the bar has been expanded for a while.',
+  开机自启动: 'Launch at login',
+  开机自启动说明: 'Start TuckBar automatically when you log in.',
   收起延迟: 'Fold delay',
   秒: '{seconds} s',
   浏览器不支持菜单栏:
@@ -361,6 +365,8 @@ const ja: Record<Key, string> = {
   收纳范围提示: '矢印自体が収納の目印です。矢印の左へアイコンを移すと一緒に収納されます。',
   自动收起: '自動収納',
   自动收起说明: '展開してしばらくすると、アイコンを自動で収納します。',
+  开机自启动: 'ログイン時に起動',
+  开机自启动说明: 'ログイン時に TuckBar を自動で起動します。',
   收起延迟: '収納までの待ち時間',
   秒: '{seconds} 秒',
   浏览器不支持菜单栏:
@@ -482,6 +488,8 @@ const tw: Record<Key, string> = {
   收纳范围提示: '箭頭本身就是折疊標記；把圖示拖到箭頭左邊即可一起收起。',
   自动收起: '自動收起',
   自动收起说明: '展開後等待一段時間，自動把圖示重新收起來。',
+  开机自启动: '開機自啟動',
+  开机自启动说明: '登入時自動啟動 TuckBar。',
   收起延迟: '收起延遲',
   秒: '{seconds} 秒',
   浏览器不支持菜单栏: '瀏覽器預覽無法控制選單列。桌面應用中可用。',
@@ -605,6 +613,8 @@ const ko: Record<Key, string> = {
   收纳范围提示: '화살표 자체가 접기 표시입니다. 화살표 왼쪽으로 아이콘을 옮기면 함께 접힙니다.',
   自动收起: '자동 접기',
   自动收起说明: '펼친 뒤 일정 시간이 지나면 아이콘을 다시 접습니다.',
+  开机自启动: '로그인 시 시작',
+  开机自启动说明: '로그인할 때 TuckBar를 자동으로 시작합니다.',
   收起延迟: '접기 지연',
   秒: '{seconds}초',
   浏览器不支持菜单栏:
@@ -729,6 +739,8 @@ const ru: Record<Key, string> = {
   收纳范围提示: 'Сама стрелка служит меткой сворачивания; перетащите значки левее неё.',
   自动收起: 'Автосвёртывание',
   自动收起说明: 'Через некоторое время после разворачивания значки снова сворачиваются.',
+  开机自启动: 'Запускать при входе',
+  开机自启动说明: 'Автоматически запускать TuckBar при входе в систему.',
   收起延迟: 'Задержка',
   秒: '{seconds} с',
   浏览器不支持菜单栏:
@@ -854,6 +866,8 @@ const fr: Record<Key, string> = {
     'La flèche elle-même marque la limite ; placez les icônes à sa gauche pour les replier.',
   自动收起: 'Repli automatique',
   自动收起说明: 'Replie les icônes après un moment une fois la barre déployée.',
+  开机自启动: 'Lancer à l’ouverture de session',
+  开机自启动说明: 'Lancer automatiquement TuckBar à l’ouverture de session.',
   收起延迟: 'Délai de repli',
   秒: '{seconds} s',
   浏览器不支持菜单栏:
@@ -978,6 +992,8 @@ const es: Record<Key, string> = {
   收纳范围提示: 'La propia flecha marca el límite; mueve los iconos a su izquierda para plegarlos.',
   自动收起: 'Plegado automático',
   自动收起说明: 'Vuelve a plegar los iconos tras un tiempo con la barra desplegada.',
+  开机自启动: 'Abrir al iniciar sesión',
+  开机自启动说明: 'Abrir TuckBar automáticamente al iniciar sesión.',
   收起延迟: 'Retardo',
   秒: '{seconds} s',
   浏览器不支持菜单栏:

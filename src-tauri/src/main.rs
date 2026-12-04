@@ -131,6 +131,10 @@ fn is_first_launch(app: &AppHandle) -> bool {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             open_settings(app);
         }))
@@ -184,6 +188,14 @@ fn main() {
                 // quitting waits for the window's pending preference writes.
                 if QUITTING.load(Ordering::SeqCst) {
                     app.exit(0);
+                }
+            }
+            // macOS requests an exit when the last window closes. Refuse it
+            // unless the user chose Quit, so the menu bar items stay available
+            // after the settings window is closed.
+            tauri::RunEvent::ExitRequested { api, .. } => {
+                if !QUITTING.load(Ordering::SeqCst) {
+                    api.prevent_exit();
                 }
             }
             #[cfg(target_os = "macos")]

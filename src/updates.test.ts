@@ -42,6 +42,8 @@ beforeEach(() => {
         autoCollapse: true,
         autoCollapseSeconds: 10,
       }),
+      launchAtLogin: async () => false,
+      setLaunchAtLogin: async () => undefined,
     },
   }))
 })

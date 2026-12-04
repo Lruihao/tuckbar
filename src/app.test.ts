@@ -188,6 +188,8 @@ it('allows explicit recovery from unread settings without silently saving defaul
         autoCollapse: true,
         autoCollapseSeconds: 10,
       }),
+      launchAtLogin: async () => false,
+      setLaunchAtLogin: async () => undefined,
     },
   }))
   await boot()

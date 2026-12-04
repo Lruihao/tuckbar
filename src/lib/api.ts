@@ -79,6 +79,12 @@ export const api = {
     native ? invoke('toggle_menubar') : Promise.resolve({ ...BROWSER_MENUBAR_STATE }),
   syncTrayMenu: (labels: TrayMenuLabels): Promise<void> =>
     native ? invoke('sync_tray_menu', { labels }) : Promise.resolve(),
+  launchAtLogin: (): Promise<boolean> =>
+    native ? invoke<boolean>('plugin:autostart|is_enabled') : Promise.resolve(false),
+  setLaunchAtLogin: (enabled: boolean): Promise<void> =>
+    native
+      ? invoke<void>(enabled ? 'plugin:autostart|enable' : 'plugin:autostart|disable')
+      : Promise.reject(new Error('Desktop only')),
   importSettingsFile: (title: string): Promise<unknown | null> =>
     native ? invoke('import_settings_file', { title }) : pickBrowserFile(),
   exportSettings: async (document: Record<string, unknown>, title: string): Promise<boolean> => {

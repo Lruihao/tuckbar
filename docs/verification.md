@@ -10,14 +10,14 @@ production frontend builds. **58 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
-| Desktop JS/CSS gzip | 34,886 bytes  | 65,536 bytes           |
+| Desktop JS/CSS gzip | 35,342 bytes  | 65,536 bytes           |
 | Website JS/CSS gzip | 25,091 bytes  | 32,768 bytes           |
 | Source screenshots  | 219,300 bytes | 1,048,576 bytes        |
 | Runtime JS packages | 2             | app.config.json budget |
 
 ## Native acceptance
 
-The optimized macOS ARM64 app bundle built locally at 5.9 MiB; the native executable is 6,025,872
+The optimized macOS ARM64 app bundle built locally at 5.9 MiB; the native executable is 6,081,008
 bytes. The app runs as an accessory with two native status items and creates no webview until Settings
 is opened; the first launch of the new identifier opened the guide, and later launches did not.
 
@@ -31,14 +31,17 @@ Driving the real app and reading the status-item window geometry confirmed:
   visible marker) and the 10,000 pt collapsed width. Auto-fold ran at the default 10 s delay, and the
   auto-collapse path applied the same safety check.
 - Right-clicking the arrow showed `设置…` / `退出 TuckBar`; `设置` opened the 940×641 settings window
-  on demand. Closing the window left the app running, and the window's 展开图标/收起图标 button toggled
-  the bar through the async native command.
+  on demand. Closing the window left the app running and the menu bar arrow kept folding; the
+  window's 展开图标/收起图标 button toggled the bar through the async native command.
 - Relaunch restored the saved status-item layout. A saved layout with the spacer to the arrow's right
   was repaired when the arrow was clicked; the arrow stayed visible and the app folded safely. The
   same dangerous layout saved before relaunch was repaired at launch; the arrow stayed visible and
   the app folded safely.
 - The collapse guard compares the arrow with the spacer before growing the spacer: when the arrow
   would be covered, the bar stays expanded instead of hiding the toggle.
+- The 设置 → 通用 page exposed the 开机自启动 switch backed by the official autostart plugin
+  (`enable` / `disable` / `is_enabled` and the autostart capability). The switch rendered with its
+  current state; the automated run did not complete an end-to-end LaunchAgent toggle.
 
 No Accessibility, Screen Recording or other system permission is requested by the app.
 
@@ -50,6 +53,9 @@ the only visible marker; the spacer is the actual fold boundary, so icons betwee
 visible. The app cannot move other apps' icons or place the spacer over an occupied slot. The
 self-heal re-creates the spacer and the collapse guard keeps the bar expanded when the arrow cannot be
 kept to its right.
+
+The launch-at-login switch's LaunchAgent was not toggled end-to-end in this acceptance; the switch
+rendering and the plugin/capability wiring are covered by the build, source and UI checks.
 
 The eight catalogs and the updated guide copy are covered by the source checks; this acceptance did
 not re-render every language in the native window. Both production bundles passed their size budgets,

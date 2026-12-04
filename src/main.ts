@@ -27,6 +27,7 @@ let dismissDialog: (() => void) | undefined
 let disposeSelects: (() => void) | undefined
 let preferences = { ...DEFAULT_PREFERENCES }
 let menubar: MenubarState = { collapsed: false, autoCollapse: true, autoCollapseSeconds: 10 }
+let launchAtLogin = false
 let info: AppInfo = {
   name: config.name,
   version: config.version,
@@ -243,12 +244,13 @@ function render() {
     'data-section',
     'data-preference',
     'data-custom-font',
+    'data-launch-at-login',
   ].find((attribute) => active?.hasAttribute(attribute))
   const focusValue = focusAttribute ? active?.getAttribute(focusAttribute) : null
   const name = h(info.name)
   root.innerHTML = `<a class="skip-link" href="#main-content">${h(t('跳到内容'))}</a>
     <header class="titlebar ${info.platform === 'macos' ? 'mac' : ''}" data-tauri-drag-region><span class="window-title" data-tauri-drag-region>${name}</span><span class="titlebar-page" data-tauri-drag-region>${h(t(PAGE_LABELS[page]))}</span>${info.platform !== 'macos' ? `<div class="window-controls">${windowButtons()}</div>` : ''}</header>
-    <div class="workspace"><aside class="sidebar"><div class="sidebar-brand"><span class="brand-icon">${icon('fold', 21)}</span><span>${name}</span></div><nav aria-label="${name}">${(['menu'] as const).map((item) => `<button class="nav-item" data-page="${item}" aria-label="${h(t(PAGE_LABELS[item]))}" aria-current="${page === item ? 'page' : 'false'}" title="${h(t(PAGE_LABELS[item]))}">${icon(item === 'menu' ? 'fold' : 'settings')}<span>${h(t(PAGE_LABELS[item]))}</span><kbd>1</kbd></button>`).join('')}</nav><div class="sidebar-bottom"><button class="nav-item" data-page="settings" aria-label="${h(t('设置'))}" aria-current="${page === 'settings' ? 'page' : 'false'}" title="${h(t('设置'))}">${icon('settings')}<span>${h(t('设置'))}</span><kbd>,</kbd></button><span class="sidebar-version">v${h(info.version)}</span></div></aside><main id="main-content" tabindex="-1">${page === 'menu' ? menuPage() : renderSettings({ preferences, info, section: settingsPage, loadFailed, updates: updatesView(), transferBusy, transferMessage, configurationUrl })}</main></div>
+    <div class="workspace"><aside class="sidebar"><div class="sidebar-brand"><span class="brand-icon">${icon('fold', 21)}</span><span>${name}</span></div><nav aria-label="${name}">${(['menu'] as const).map((item) => `<button class="nav-item" data-page="${item}" aria-label="${h(t(PAGE_LABELS[item]))}" aria-current="${page === item ? 'page' : 'false'}" title="${h(t(PAGE_LABELS[item]))}">${icon(item === 'menu' ? 'fold' : 'settings')}<span>${h(t(PAGE_LABELS[item]))}</span><kbd>1</kbd></button>`).join('')}</nav><div class="sidebar-bottom"><button class="nav-item" data-page="settings" aria-label="${h(t('设置'))}" aria-current="${page === 'settings' ? 'page' : 'false'}" title="${h(t('设置'))}">${icon('settings')}<span>${h(t('设置'))}</span><kbd>,</kbd></button><span class="sidebar-version">v${h(info.version)}</span></div></aside><main id="main-content" tabindex="-1">${page === 'menu' ? menuPage() : renderSettings({ preferences, info, section: settingsPage, loadFailed, updates: updatesView(), transferBusy, transferMessage, configurationUrl, launchAtLogin })}</main></div>
     <footer class="statusbar"><div id="save-status" role="status" aria-live="polite"></div><span>${info.platform === 'macos' ? 'macOS' : info.platform === 'windows' ? 'Windows' : info.platform === 'linux' ? 'Linux' : 'Web'}</span></footer>${configurationDialog()}`
   renderStatus()
   root.querySelector('.skip-link')?.addEventListener('click', (event) => {
@@ -278,6 +280,21 @@ function render() {
         void patch({ [button.dataset.switch!]: !preferences[button.dataset.switch!] })
     }),
   )
+  root.querySelector<HTMLElement>('[data-launch-at-login]')?.addEventListener('click', (event) => {
+    const button = event.currentTarget as HTMLButtonElement
+    if (button.hasAttribute('disabled')) return
+    button.disabled = true
+    const next = !launchAtLogin
+    void api
+      .setLaunchAtLogin(next)
+      .then(() => {
+        launchAtLogin = next
+        render()
+      })
+      .catch(() => {
+        button.disabled = false
+      })
+  })
   root.querySelector<HTMLSelectElement>('[data-language]')?.addEventListener('change', (event) => {
     void patch({ locale: (event.target as HTMLSelectElement).value as Preferences['locale'] })
   })
@@ -546,7 +563,12 @@ function listenMenubarState() {
 }
 
 async function start() {
-  const results = await Promise.allSettled([api.info(), api.loadPreferences(), api.menubarState()])
+  const results = await Promise.allSettled([
+    api.info(),
+    api.loadPreferences(),
+    api.menubarState(),
+    api.launchAtLogin(),
+  ])
   if (results[0].status === 'fulfilled') info = results[0].value
   loadFailed = results[1].status === 'rejected'
   if (results[1].status === 'fulfilled') {
@@ -554,6 +576,7 @@ async function start() {
     saveState = 'ready'
   }
   if (results[2].status === 'fulfilled') menubar = results[2].value
+  if (results[3].status === 'fulfilled') launchAtLogin = results[3].value
   document.title = info.name
   listenMenubarState()
   applyAppearance()
