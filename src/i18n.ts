@@ -110,8 +110,9 @@ const zh = {
   收起图标: '收起图标',
   展开图标: '展开图标',
   调整收纳范围: '调整收纳范围',
-  收纳范围说明: '按住 ⌘ 拖动箭头到目标位置。箭头左侧的图标会在收起时隐藏，右侧的保持可见。',
-  收纳范围提示: '箭头本身就是折叠标记；把图标拖到箭头左边即可一起收起。',
+  收纳范围说明:
+    '按住 ⌘ 拖动箭头和分隔线到目标位置。分隔线左侧的图标会在收起时隐藏，右侧的保持可见。',
+  收纳范围提示: '箭头负责切换；细小的紫色分隔线标记收纳边界。把图标拖到分隔线左边即可一起收起。',
   自动收起: '自动收起',
   自动收起说明: '展开后等待一段时间，自动把图标重新收起来。',
   开机自启动: '开机自启动',
@@ -235,8 +236,9 @@ const en: Record<Key, string> = {
   展开图标: 'Expand icons',
   调整收纳范围: 'Choose what folds',
   收纳范围说明:
-    'Hold ⌘ and drag the arrow into place. Everything left of it folds when collapsed; everything right stays visible.',
-  收纳范围提示: 'The arrow itself is the fold marker; drag icons left of it to fold them.',
+    'Hold ⌘ and drag the arrow and separator into place. Everything left of the separator folds when collapsed; everything right stays visible.',
+  收纳范围提示:
+    'The arrow toggles folding; the small purple separator marks the boundary. Drag icons left of the separator to fold them.',
   自动收起: 'Auto-fold',
   自动收起说明: 'Fold the icons again after the bar has been expanded for a while.',
   开机自启动: 'Launch at login',
@@ -361,8 +363,9 @@ const ja: Record<Key, string> = {
   展开图标: 'アイコンを展開',
   调整收纳范围: '収納範囲を調整',
   收纳范围说明:
-    '⌘ を押しながら矢印を目的の位置へドラッグします。矢印より左のアイコンが収納され、右側は表示されたままです。',
-  收纳范围提示: '矢印自体が収納の目印です。矢印の左へアイコンを移すと一緒に収納されます。',
+    '⌘ を押しながら矢印と区切り線を目的の位置へドラッグします。区切り線より左のアイコンが収納され、右側は表示されたままです。',
+  收纳范围提示:
+    '矢印は切り替え、小さな紫色の区切り線が収納境界を示します。区切り線の左へアイコンを移すと一緒に収納されます。',
   自动收起: '自動収納',
   自动收起说明: '展開してしばらくすると、アイコンを自動で収納します。',
   开机自启动: 'ログイン時に起動',
@@ -484,8 +487,9 @@ const tw: Record<Key, string> = {
   收起图标: '收起圖示',
   展开图标: '展開圖示',
   调整收纳范围: '調整收納範圍',
-  收纳范围说明: '按住 ⌘ 拖動箭頭到目標位置。箭頭左側的圖示會在收起時隱藏，右側的保持可見。',
-  收纳范围提示: '箭頭本身就是折疊標記；把圖示拖到箭頭左邊即可一起收起。',
+  收纳范围说明:
+    '按住 ⌘ 拖動箭頭和分隔線到目標位置。分隔線左側的圖示會在收起時隱藏，右側的保持可見。',
+  收纳范围提示: '箭頭負責切換；細小的紫色分隔線標記收納邊界。把圖示拖到分隔線左邊即可一起收起。',
   自动收起: '自動收起',
   自动收起说明: '展開後等待一段時間，自動把圖示重新收起來。',
   开机自启动: '開機自啟動',
@@ -609,8 +613,9 @@ const ko: Record<Key, string> = {
   展开图标: '아이콘 펼치기',
   调整收纳范围: '접을 범위 조정',
   收纳范围说明:
-    '⌘ 키를 누른 채 화살표를 원하는 위치로 드래그하세요. 화살표 왼쪽의 아이콘은 접히고, 오른쪽 아이콘은 그대로 표시됩니다.',
-  收纳范围提示: '화살표 자체가 접기 표시입니다. 화살표 왼쪽으로 아이콘을 옮기면 함께 접힙니다.',
+    '⌘ 키를 누른 채 화살표와 구분선을 원하는 위치로 드래그하세요. 구분선 왼쪽의 아이콘은 접히고, 오른쪽 아이콘은 그대로 표시됩니다.',
+  收纳范围提示:
+    '화살표는 접기/펼치기를, 작은 보라색 구분선은 접을 경계를 나타냅니다. 구분선 왼쪽으로 아이콘을 옮기면 함께 접힙니다.',
   自动收起: '자동 접기',
   自动收起说明: '펼친 뒤 일정 시간이 지나면 아이콘을 다시 접습니다.',
   开机自启动: '로그인 시 시작',
@@ -735,8 +740,9 @@ const ru: Record<Key, string> = {
   展开图标: 'Развернуть значки',
   调整收纳范围: 'Настройка области',
   收纳范围说明:
-    'Удерживайте ⌘ и перетащите стрелку на место. Всё левее стрелки сворачивается, всё правее остаётся видимым.',
-  收纳范围提示: 'Сама стрелка служит меткой сворачивания; перетащите значки левее неё.',
+    'Удерживайте ⌘ и перетащите стрелку и разделитель на место. Всё левее разделителя сворачивается, всё правее остаётся видимым.',
+  收纳范围提示:
+    'Стрелка переключает сворачивание, небольшой фиолетовый разделитель отмечает границу. Значки левее разделителя сворачиваются вместе с ним.',
   自动收起: 'Автосвёртывание',
   自动收起说明: 'Через некоторое время после разворачивания значки снова сворачиваются.',
   开机自启动: 'Запускать при входе',
@@ -861,9 +867,9 @@ const fr: Record<Key, string> = {
   展开图标: 'Déployer les icônes',
   调整收纳范围: 'Choisir la zone repliée',
   收纳范围说明:
-    'Maintenez ⌘ et faites glisser la flèche à l’endroit voulu. Tout ce qui est à gauche de la flèche est replié ; le reste reste visible.',
+    'Maintenez ⌘ et faites glisser la flèche et le séparateur à l’endroit voulu. Tout ce qui est à gauche du séparateur est replié ; le reste reste visible.',
   收纳范围提示:
-    'La flèche elle-même marque la limite ; placez les icônes à sa gauche pour les replier.',
+    'La flèche commande le repli ; le petit séparateur violet marque la limite. Placez les icônes à sa gauche pour les replier.',
   自动收起: 'Repli automatique',
   自动收起说明: 'Replie les icônes après un moment une fois la barre déployée.',
   开机自启动: 'Lancer à l’ouverture de session',
@@ -988,8 +994,9 @@ const es: Record<Key, string> = {
   展开图标: 'Desplegar iconos',
   调整收纳范围: 'Elegir qué se pliega',
   收纳范围说明:
-    'Mantén ⌘ y arrastra la flecha al lugar deseado. Todo lo que queda a la izquierda de la flecha se pliega; lo de la derecha sigue visible.',
-  收纳范围提示: 'La propia flecha marca el límite; mueve los iconos a su izquierda para plegarlos.',
+    'Mantén ⌘ y arrastra la flecha y el separador al lugar deseado. Todo lo que queda a la izquierda del separador se pliega; lo de la derecha sigue visible.',
+  收纳范围提示:
+    'La flecha controla el plegado; el pequeño separador morado marca el límite. Mueve los iconos a su izquierda para plegarlos.',
   自动收起: 'Plegado automático',
   自动收起说明: 'Vuelve a plegar los iconos tras un tiempo con la barra desplegada.',
   开机自启动: 'Abrir al iniciar sesión',

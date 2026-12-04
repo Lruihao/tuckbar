@@ -10,7 +10,7 @@ production frontend builds. **58 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
-| Desktop JS/CSS gzip | 35,352 bytes  | 65,536 bytes           |
+| Desktop JS/CSS gzip | 35,583 bytes  | 65,536 bytes           |
 | Website JS/CSS gzip | 25,097 bytes  | 32,768 bytes           |
 | Source screenshots  | 219,300 bytes | 1,048,576 bytes        |
 | Runtime JS packages | 2             | app.config.json budget |
@@ -23,22 +23,22 @@ is opened; the first launch of the new identifier opened the guide, and later la
 
 Driving the real app and reading the status-item window geometry confirmed:
 
-- Launch created the arrow and invisible spacer and auto-folded after the status bar laid the items
-  out. Before creating the spacer, launch writes its saved ordering position just above the arrow's
-  saved position, so the spacer sits against the arrow's left edge; the arrow stayed onscreen in the
-  collapsed state and the icons to its left were hidden.
-- Left-clicking the arrow toggled the spacer between the 1 pt expanded slot (the arrow is the only
-  visible marker) and the 10,000 pt collapsed width. Auto-fold ran at the default 10 s delay, and the
-  auto-collapse path applied the same safety check.
+- Launch created the arrow and accent-colored separator and auto-folded after the status bar laid the items
+  out. Before creating the separator, launch writes its saved ordering position just above the arrow's
+  saved position, so the separator sits against the arrow's left edge; the arrow stayed onscreen in
+  the collapsed state and the icons to its left were hidden.
+- Left-clicking the arrow toggled the separator between the minimum expanded slot (a thin lavender
+  line with no action, marking the boundary) and the 10,000 pt collapsed width. Auto-fold ran at the
+  default 10 s delay, and the auto-collapse path applied the same safety check.
 - Right-clicking the arrow showed `设置…` / `退出 TuckBar`; `设置` opened the 940×641 settings window
   on demand. Closing the window left the app running and the menu bar arrow kept folding; the
   window's 展开图标/收起图标 button toggled the bar through the async native command.
-- Relaunch restored the saved status-item layout. A saved layout with the spacer to the arrow's right
-  was repaired when the arrow was clicked; the arrow stayed visible and the app folded safely. The
-  same dangerous layout saved before relaunch was repaired at launch; the arrow stayed visible and
-  the app folded safely.
-- The collapse guard compares the arrow with the spacer before growing the spacer: when the arrow
-  would be covered, the bar stays expanded instead of hiding the toggle.
+- Relaunch restored the saved status-item layout. A saved layout with the separator to the arrow's
+  right was repaired when the arrow was clicked; the arrow stayed visible and the app folded safely.
+  The same dangerous layout saved before relaunch was repaired at launch; the arrow stayed visible
+  and the app folded safely.
+- The collapse guard compares the arrow with the separator before growing the separator: when the
+  arrow would be covered, the bar stays expanded instead of hiding the toggle.
 - The 设置 → 通用 page exposed the 开机自启动 switch backed by the official autostart plugin
   (`enable` / `disable` / `is_enabled` and the autostart capability). The switch rendered with its
   current state; the automated run did not complete an end-to-end LaunchAgent toggle.
@@ -48,11 +48,11 @@ No Accessibility, Screen Recording or other system permission is requested by th
 ## Evidence boundaries
 
 macOS does not render a status item's own icon when the item is widened, so one arrow item cannot act
-as both the visible toggle and the fold spacer; a separate invisible spacer is required. The arrow is
-the only visible marker; the spacer is the actual fold boundary, so icons between the two stay
-visible. The app cannot move other apps' icons or place the spacer over an occupied slot. The
-self-heal re-creates the spacer and the collapse guard keeps the bar expanded when the arrow cannot be
-kept to its right.
+as both the visible toggle and the fold spacer; a separate separator is required. It is drawn as a
+thin accent-colored line with no action or menu, so it is not mistaken for an application icon, and it is
+the actual fold boundary. Icons between the separator and the arrow stay visible. The app cannot move
+other apps' icons or place the separator over an occupied slot. The self-heal re-creates the separator
+and the collapse guard keeps the bar expanded when the arrow cannot be kept to its right.
 
 The launch-at-login switch's LaunchAgent was not toggled end-to-end in this acceptance; the switch
 rendering and the plugin/capability wiring are covered by the build, source and UI checks.

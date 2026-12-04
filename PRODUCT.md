@@ -14,14 +14,14 @@ typography and clear hierarchy. It follows the system language and appearance on
 explicit choices afterwards. French, Spanish, Russian, Korean, Japanese and both Chinese variants are
 included alongside English.
 
-The menu bar boundary is the user's to arrange: icons to the left of the arrow fold when collapsed, icons
-to the right stay visible. The arrow is the only visible status item; an invisible spacer to its left
-carries the fold width and defaults adjacent to the arrow. If the spacer is dragged to the arrow's right,
-the app re-creates it before folding and stays expanded if the arrow would still be covered, so the arrow
-never disappears. Icons between the spacer and the arrow stay visible because the spacer, not the arrow,
-is the actual fold boundary. The guide explains the ⌘-drag gesture; the app restores status item
-visibility if one is dragged off the bar. Auto-fold waits a configurable 5–60 seconds after expansion and
-never runs an idle timer.
+The menu bar boundary is the user's to arrange: icons to the left of the separator fold when collapsed,
+icons to the right stay visible. The arrow toggles folding; the small accent-colored separator to its left
+carries the fold width and marks the boundary. The separator has no action or menu, so it cannot be
+mistaken for an application icon. If it is dragged to the arrow's right, the app re-creates it before
+folding and stays expanded if the arrow would still be covered, so the arrow never disappears. Icons
+between the separator and the arrow stay visible because the separator is the actual fold boundary.
+The guide explains the ⌘-drag gesture; the app restores status item visibility if one is dragged off
+the bar. Auto-fold waits a configurable 5–60 seconds after expansion and never runs an idle timer.
 
 The wider shell keeps bounded atomic preference writes, configuration import/export, single-instance
 focus, native menus, an optional signed updater (disabled until configured) and the template's release

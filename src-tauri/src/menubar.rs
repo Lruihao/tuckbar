@@ -401,13 +401,13 @@ fn recreate_separator() {
 #[cfg(target_os = "macos")]
 fn create_separator(clear_saved: bool) {
     use objc2::rc::Retained;
-    use objc2::MainThreadMarker;
-    use objc2_app_kit::NSStatusBar;
-    use objc2_foundation::{NSString, NSUserDefaults};
+    use objc2::{AllocAnyThread, MainThreadMarker};
+    use objc2_app_kit::{NSImage, NSStatusBar};
+    use objc2_foundation::{NSData, NSSize, NSString, NSUserDefaults};
 
-    if MainThreadMarker::new().is_none() {
+    let Some(main_thread) = MainThreadMarker::new() else {
         return;
-    }
+    };
     // A normal launch restores the separator's saved slot so the user's
     // boundary survives; the launch fold verifies it against the arrow. A
     // self-heal drops the stale slot so the recreated item cannot return to a
@@ -419,10 +419,21 @@ fn create_separator(clear_saved: bool) {
     }
     let item = NSStatusBar::systemStatusBar().statusItemWithLength(EXPANDED_LENGTH);
     item.setAutosaveName(Some(&NSString::from_str("tuckbar.separator")));
-    // The spacer is invisible: the arrow is the only visible marker. A status
-    // item dragged off the bar persists as hidden; this app is only reachable
-    // through its items, so restore visibility on every launch.
+    // The spacer is a small accent-colored boundary line. It has no action or
+    // menu, so it cannot be mistaken for an application's icon. A status item
+    // dragged off the bar persists as hidden; restore visibility on launch.
     item.setVisible(true);
+    if let Some(button) = item.button(main_thread) {
+        let data = NSData::with_bytes(include_bytes!("../icons/separator.png"));
+        if let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) {
+            image.setSize(NSSize {
+                width: 6.0,
+                height: 18.0,
+            });
+            image.setTemplate(false);
+            button.setImage(Some(&image));
+        }
+    }
     // NSStatusBar owns the item; the pointer backs length updates for the
     // lifetime of the process.
     let pointer = Retained::as_ptr(&item) as usize;
