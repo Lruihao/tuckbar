@@ -23,7 +23,7 @@ also run in a browser, where preferences use localStorage and native-only action
 | `src/styles.css`                     | Semantic tokens, controls, appearance and responsive structure                                                                  |
 | `src-tauri/src/preferences.rs`       | Bounded, mutex-serialized, flushed temporary-file writes                                                                        |
 | `src-tauri/src/main.rs`              | Native information, lazy settings window, single instance, signed updater and quit flow                                         |
-| `src-tauri/src/menubar.rs`           | Menu bar toggle arrow, flexible separator, fold state, auto-collapse timer, tray menu and status IPC                            |
+| `src-tauri/src/menubar.rs`           | Menu bar toggle arrow, hidden fold spacer, fold state, auto-collapse timer, tray menu and status IPC                            |
 | `src-tauri/src/settings_transfer.rs` | Native selected-file dialogs and explicit HTTPS settings imports                                                                |
 | `templates/github/`                  | Inactive, opt-in dependency update, CI, release and website deployment examples                                                 |
 | `site/`                              | Separate user-facing static product website                                                                                     |
@@ -85,21 +85,17 @@ failed saves or destruction reset the close state so the user can recover and re
 
 ## Menu bar folding
 
-`src-tauri/src/menubar.rs` owns two `NSStatusItem`s: the visible toggle arrow (a Tauri tray icon) and a
-small accent-colored separator created immediately after it, which AppKit places to its left. The separator
-has no action or menu and draws a thin accent-colored line, so it is not mistaken for an application
-icon. Folding sets the separator length to 10,000 pt, pushing every item left of it outside the visible
-bar; expanding restores the minimum slot, leaving the thin line as the boundary marker. Both positions
-are autosaved so relaunches keep the user's chosen layout. Before every fold the separator is compared
-with the arrow; when it lies under or to the right of the arrow it is re-created and its stale slot
-discarded. A gap between the separator and the arrow is preserved. Collapsing also verifies that the
-arrow lies to the right of the separator's right edge and leaves the bar expanded otherwise, so a
-separator dragged to the arrow's right can never hide the toggle. The separator is the actual fold
-boundary; icons between it and the arrow stay visible. The arrow's own click toggles folding; its
-right-click menu holds Settings and Quit. The fold state, delay and a
-single generation counter live in native memory; auto-collapse uses one short-lived thread per expansion
-and never polls. Visual updates hop to the main thread, and state changes are emitted to the window as
-`tuckbar:state`.
+`src-tauri/src/menubar.rs` owns two `NSStatusItem`s: the visible toggle arrow (a Tauri tray icon) and an
+invisible spacer created immediately after it, which AppKit places to its left. While the bar is
+expanded the spacer is hidden, so the menu bar shows only the arrow — no separator line and no blank
+slot. Before each fold the spacer is aligned to the arrow's current saved position, shown and set to
+10,000 pt, pushing every item left of it outside the visible bar; expanding restores the minimum slot
+and hides the spacer again. The arrow itself is the fold boundary marker. Both positions are autosaved
+so relaunches keep the user's chosen layout, and an arrow dragged to a new position carries the
+boundary with it. The arrow's own click toggles folding; its right-click menu holds Settings and Quit.
+The fold state, delay and a single generation counter live in native memory; auto-collapse uses one
+short-lived thread per expansion and never polls. Visual updates hop to the main thread, and state
+changes are emitted to the window as `tuckbar:state`.
 The settings window is configured with `create: false` and built from its Tauri window config on demand,
 so the webview only exists while the window is open. The app runs as an accessory (no Dock icon) and
 quitting routes through the window close path so pending preference writes finish.

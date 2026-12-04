@@ -1,7 +1,7 @@
 # TuckBar
 
-TuckBar is a lightweight macOS menu bar icon organizer. Users fold rarely used menu bar icons behind a
-separator and bring them back with one click, without granting Accessibility, Screen Recording or any
+TuckBar is a lightweight macOS menu bar icon organizer. Users fold rarely used menu bar icons past
+the arrow and bring them back with one click, without granting Accessibility, Screen Recording or any
 other system permission. The first shipping scope is macOS; the desktop shell remains portable.
 
 Users are macOS users whose menu bar is crowded by background apps. Success means a single visible
@@ -14,14 +14,14 @@ typography and clear hierarchy. It follows the system language and appearance on
 explicit choices afterwards. French, Spanish, Russian, Korean, Japanese and both Chinese variants are
 included alongside English.
 
-The menu bar boundary is the user's to arrange: icons to the left of the separator fold when collapsed,
-icons to the right stay visible. The arrow toggles folding; the small accent-colored separator to its left
-carries the fold width and marks the boundary. The separator has no action or menu, so it cannot be
-mistaken for an application icon. If it is dragged to the arrow's right, the app re-creates it before
-folding and stays expanded if the arrow would still be covered, so the arrow never disappears. Icons
-between the separator and the arrow stay visible because the separator is the actual fold boundary.
-The guide explains the ⌘-drag gesture; the app restores status item visibility if one is dragged off
-the bar. Auto-fold waits a configurable 5–60 seconds after expansion and never runs an idle timer.
+The menu bar boundary is the user's to arrange: icons to the left of the arrow fold when collapsed,
+icons to the right stay visible. The arrow is the only visible status item and marks the fold
+boundary; an invisible spacer status item sits immediately to its left, carries the fold width and
+is hidden whenever the bar is expanded, so no separator line or blank slot is shown. Before each fold
+the spacer is aligned to the arrow's saved position, then hidden again on expansion. The arrow
+toggles folding. The guide explains the ⌘-drag gesture; the app restores status item visibility if
+one is dragged off the bar. Auto-fold waits a configurable 5–60 seconds after expansion and never
+runs an idle timer.
 
 The wider shell keeps bounded atomic preference writes, configuration import/export, single-instance
 focus, native menus, an optional signed updater (disabled until configured) and the template's release

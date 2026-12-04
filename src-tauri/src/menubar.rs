@@ -1,14 +1,15 @@
 //! Menu bar folding.
 //!
-//! The visible toggle arrow is a tray icon. To its left sits a second, empty
-//! status item — the separator. Collapsing inflates the separator to the width
-//! of the widest display, which pushes every icon to its left off the visible
-//! bar; expanding returns the separator to a narrow gap. This is the
+//! The visible toggle arrow is a tray icon. An invisible spacer status item
+//! sits immediately to its left. Collapsing aligns the spacer with the arrow,
+//! reveals it and inflates it to the width of the widest display, which pushes
+//! every icon to its left off the visible bar; expanding restores the minimum
+//! slot and hides the spacer again, leaving only the arrow. This is the
 //! permission-free mechanism used by Hidden Bar and Dozer on macOS versions
 //! before menu bar item visibility became a system feature.
 //!
-//! Users choose the boundary once: icons are ⌘-dragged across the separator,
-//! and macOS persists both positions per autosave name.
+//! The arrow itself marks the boundary: users ⌘-drag it into place, and macOS
+//! persists both positions per autosave name.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -68,9 +69,9 @@ pub fn snapshot() -> MenubarState {
     }
 }
 
-/// Creates the toggle arrow and the separator it inflates. The first launch
-/// stays expanded so the separator is visible while the guide teaches the
-/// boundary; later launches fold immediately when auto-fold is enabled.
+/// Creates the toggle arrow and the invisible spacer it inflates. The first
+/// launch stays expanded so the guide can explain the arrow; later launches
+/// fold immediately when auto-fold is enabled.
 pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
     let menu = tray_menu(app, &TrayLabels::default())?;
     let icon = tauri::image::Image::new(include_bytes!("../icons/tray-expanded.rgba"), 44, 44);
@@ -84,11 +85,10 @@ pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
             if let TrayIconEvent::Click {
                 button: MouseButton::Left,
                 button_state: MouseButtonState::Up,
-                rect,
                 ..
             } = event
             {
-                toggle(tray.app_handle(), Some(rect));
+                toggle(tray.app_handle());
             }
         })
         .build(app)?;
@@ -96,12 +96,17 @@ pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     align_separator_to_arrow();
     #[cfg(target_os = "macos")]
-    create_separator(false);
+    create_separator();
+    // No placeholder slot while the bar is expanded; the spacer is revealed
+    // only for a fold.
+    #[cfg(target_os = "macos")]
+    set_separator_visible(false);
 
     apply_preferences(app, &crate::preferences::saved_value(app));
     if first_launch {
-        // Keep the separator visible for the guide: no auto-fold countdown
-        // starts until the first deliberate expand/collapse.
+        // First launch stays expanded so the guide introduces the arrow; no
+        // auto-fold countdown starts until the first deliberate
+        // expand/collapse.
         let mut state = state();
         state.generation = state.generation.wrapping_add(1);
     } else if snapshot().auto_collapse {
@@ -142,43 +147,33 @@ fn fold_at_launch(app: &AppHandle) {
         state.generation = state.generation.wrapping_add(1);
     }
     emit_state(app);
-    // Read the arrow from this thread so the main-thread fold can verify that
-    // collapsing cannot cover it; `TrayIcon::rect` hops to the main thread and
-    // waits, which must not be called from the main thread itself.
+    // The status bar lays the items out asynchronously during launch; wait for
+    // a real arrow rect so the spacer is aligned to the arrow's settled
+    // position before the first fold.
     let app = app.clone();
     std::thread::spawn(move || {
-        // The status bar lays the items out asynchronously during launch. Wait
-        // for a real arrow rect and let the saved separator slot settle;
-        // otherwise the safety check runs on placeholder geometry and the
-        // initial fold could cover the arrow.
-        let mut arrow_rect = None;
         for _ in 0..20 {
             let rect = app
                 .tray_by_id(TRAY_ID)
                 .and_then(|tray| tray.rect().ok().flatten());
             if rect.as_ref().is_some_and(rect_is_usable) {
-                arrow_rect = rect;
                 break;
             }
             std::thread::sleep(Duration::from_millis(100));
         }
-        if arrow_rect.is_some() {
-            std::thread::sleep(Duration::from_millis(150));
-        }
-        // A missing rect makes the guard keep the bar expanded, never fold
-        // without knowing where the arrow is.
-        apply_visual(&app, true, arrow_rect);
+        std::thread::sleep(Duration::from_millis(150));
+        apply_visual(&app, true);
     });
 }
 
-fn toggle(app: &AppHandle, arrow_rect: Option<Rect>) {
+fn toggle(app: &AppHandle) {
     let (collapsed, generation) = {
         let mut state = state();
         state.collapsed = !state.collapsed;
         state.generation = state.generation.wrapping_add(1);
         (state.collapsed, state.generation)
     };
-    apply_visual(app, collapsed, arrow_rect);
+    apply_visual(app, collapsed);
     emit_state(app);
     if !collapsed {
         schedule_auto_collapse(app, generation);
@@ -210,13 +205,7 @@ fn schedule_auto_collapse(app: &AppHandle, generation: u64) {
         state.collapsed = true;
         state.generation = state.generation.wrapping_add(1);
         drop(state);
-        // The arrow rect is read from this thread so the main-thread visual
-        // update can restore the separator beside the arrow if the user moved
-        // either item while the countdown was running.
-        let arrow_rect = app
-            .tray_by_id(TRAY_ID)
-            .and_then(|tray| tray.rect().ok().flatten());
-        apply_visual(&app, true, arrow_rect);
+        apply_visual(&app, true);
         emit_state(&app);
     });
 }
@@ -228,29 +217,23 @@ fn emit_state(app: &AppHandle) {
 /// Status item lengths are main-thread-only AppKit state, so every visual
 /// update is queued onto the main thread. The tiny icons are embedded as raw
 /// RGBA to avoid a PNG decoder dependency.
-fn apply_visual(app: &AppHandle, collapsed: bool, arrow_rect: Option<Rect>) {
+fn apply_visual(app: &AppHandle, collapsed: bool) {
     let app = app.clone();
     let _ = app.clone().run_on_main_thread(move || {
-        let mut collapsed = collapsed;
         #[cfg(target_os = "macos")]
         {
-            repair_separator_order(arrow_rect.as_ref());
-            // The separator occupies the space to the left of its right edge.
-            // If the arrow is not to the right of that edge, folding would
-            // cover it; stay expanded and let the state follow the bar.
-            if collapsed && !arrow_reachable(arrow_rect.as_ref()) {
-                collapsed = false;
-                let mut state = state();
-                state.collapsed = false;
-                state.generation = state.generation.wrapping_add(1);
-                drop(state);
-                emit_state(&app);
+            if collapsed {
+                align_separator_to_arrow();
+                set_separator_visible(true);
             }
             set_separator_length(if collapsed {
                 COLLAPSED_LENGTH
             } else {
                 EXPANDED_LENGTH
             });
+            if !collapsed {
+                set_separator_visible(false);
+            }
         }
         if let Some(tray) = app.tray_by_id(TRAY_ID) {
             let bytes: &[u8] = if collapsed {
@@ -285,64 +268,6 @@ fn align_separator_to_arrow() {
     }
 }
 
-/// Re-creates the separator only when it sits under or to the right of the
-/// arrow; folding then grows it across the arrow and would push the toggle
-/// offscreen. A gap between the separator and the arrow is the user's chosen
-/// boundary — other apps' icons may live there — and must be left alone.
-#[cfg(target_os = "macos")]
-fn repair_separator_order(arrow_rect: Option<&Rect>) {
-    use objc2::MainThreadMarker;
-
-    let (Some(mtm), Some(rect)) = (MainThreadMarker::new(), arrow_rect) else {
-        return;
-    };
-    let Some(window) = separator_window(mtm) else {
-        return;
-    };
-    let frame = window.frame();
-    let scale = window.backingScaleFactor();
-    let Some(arrow_left) = rect_left_in_points(rect, scale) else {
-        return;
-    };
-    // During launch AppKit may not have laid the tray out yet; a zero or
-    // negative origin is placeholder geometry, not a real position.
-    if arrow_left <= 0.0 {
-        return;
-    }
-    let separator_right = frame.origin.x + frame.size.width;
-    if separator_right > arrow_left + 2.0 {
-        eprintln!(
-            "TuckBar: separator at {separator_right}, arrow starts at {arrow_left}; restoring"
-        );
-        recreate_separator();
-    }
-}
-
-/// Collapsing grows the separator leftwards from its right edge, so the arrow
-/// stays visible only while it sits to the right of that edge. Missing
-/// geometry is treated as unsafe: never fold without knowing where the arrow
-/// is.
-#[cfg(target_os = "macos")]
-fn arrow_reachable(arrow_rect: Option<&Rect>) -> bool {
-    use objc2::MainThreadMarker;
-
-    let (Some(mtm), Some(rect)) = (MainThreadMarker::new(), arrow_rect) else {
-        return false;
-    };
-    let Some(window) = separator_window(mtm) else {
-        return false;
-    };
-    let frame = window.frame();
-    let Some(arrow_left) = rect_left_in_points(rect, window.backingScaleFactor()) else {
-        return false;
-    };
-    if arrow_left <= 0.0 {
-        return false;
-    }
-    let separator_right = frame.origin.x + frame.size.width;
-    arrow_left >= separator_right - 2.0
-}
-
 #[cfg(target_os = "macos")]
 fn rect_is_usable(rect: &Rect) -> bool {
     use tauri::{Position, Size};
@@ -357,83 +282,23 @@ fn rect_is_usable(rect: &Rect) -> bool {
 }
 
 #[cfg(target_os = "macos")]
-fn separator_window(
-    mtm: objc2::MainThreadMarker,
-) -> Option<objc2::rc::Retained<objc2_app_kit::NSWindow>> {
-    use objc2_app_kit::NSStatusItem;
-
-    let pointer = SEPARATOR.lock().ok().and_then(|separator| *separator)?;
-    // SAFETY: the pointer owns the retained reference stored by create_separator.
-    let item = unsafe { &*(pointer as *const NSStatusItem) };
-    item.button(mtm)?.window()
-}
-
-#[cfg(target_os = "macos")]
-fn rect_left_in_points(rect: &Rect, scale: f64) -> Option<f64> {
-    use tauri::Position;
-
-    match &rect.position {
-        Position::Physical(position) => Some(position.x as f64 / scale),
-        Position::Logical(position) => Some(position.x),
-    }
-}
-
-#[cfg(target_os = "macos")]
-fn recreate_separator() {
+fn create_separator() {
     use objc2::rc::Retained;
-    use objc2_app_kit::{NSStatusBar, NSStatusItem};
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSStatusBar;
+    use objc2_foundation::NSString;
 
-    let pointer = SEPARATOR
-        .lock()
-        .ok()
-        .and_then(|mut separator| separator.take());
-    if let Some(pointer) = pointer {
-        // SAFETY: create_separator leaked exactly one retained reference for
-        // this pointer; taking it back balances that retain before the new
-        // separator replaces it.
-        if let Some(item) = unsafe { Retained::from_raw(pointer as *mut NSStatusItem) } {
-            NSStatusBar::systemStatusBar().removeStatusItem(&item);
-        }
-    }
-    create_separator(true);
-}
-
-#[cfg(target_os = "macos")]
-fn create_separator(clear_saved: bool) {
-    use objc2::rc::Retained;
-    use objc2::{AllocAnyThread, MainThreadMarker};
-    use objc2_app_kit::{NSImage, NSStatusBar};
-    use objc2_foundation::{NSData, NSSize, NSString, NSUserDefaults};
-
-    let Some(main_thread) = MainThreadMarker::new() else {
+    if MainThreadMarker::new().is_none() {
         return;
-    };
-    // A normal launch restores the separator's saved slot so the user's
-    // boundary survives; the launch fold verifies it against the arrow. A
-    // self-heal drops the stale slot so the recreated item cannot return to a
-    // position that would cover the arrow.
-    if clear_saved {
-        NSUserDefaults::standardUserDefaults().removeObjectForKey(&NSString::from_str(
-            "NSStatusItem Preferred Position tuckbar.separator",
-        ));
     }
+    // A normal launch restores the separator's saved slot so the user's
+    // boundary survives; each fold re-aligns it to the arrow first.
     let item = NSStatusBar::systemStatusBar().statusItemWithLength(EXPANDED_LENGTH);
     item.setAutosaveName(Some(&NSString::from_str("tuckbar.separator")));
-    // The spacer is a small accent-colored boundary line. It has no action or
-    // menu, so it cannot be mistaken for an application's icon. A status item
-    // dragged off the bar persists as hidden; restore visibility on launch.
+    // The spacer stays hidden while expanded and is revealed for each fold.
+    // A status item dragged off the bar persists as hidden; restore
+    // visibility on launch.
     item.setVisible(true);
-    if let Some(button) = item.button(main_thread) {
-        let data = NSData::with_bytes(include_bytes!("../icons/separator.png"));
-        if let Some(image) = NSImage::initWithData(NSImage::alloc(), &data) {
-            image.setSize(NSSize {
-                width: 6.0,
-                height: 18.0,
-            });
-            image.setTemplate(false);
-            button.setImage(Some(&image));
-        }
-    }
     // NSStatusBar owns the item; the pointer backs length updates for the
     // lifetime of the process.
     let pointer = Retained::as_ptr(&item) as usize;
@@ -461,6 +326,26 @@ fn set_separator_length(length: f64) {
     // dereferenced on the main thread while the app runs.
     let item = unsafe { &*(pointer as *const NSStatusItem) };
     item.setLength(length);
+}
+
+#[cfg(target_os = "macos")]
+fn set_separator_visible(visible: bool) {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::NSStatusItem;
+
+    if MainThreadMarker::new().is_none() {
+        return;
+    }
+    let Ok(separator) = SEPARATOR.lock() else {
+        return;
+    };
+    let Some(pointer) = *separator else {
+        return;
+    };
+    // SAFETY: the pointer was created from a leaked Retained above and is only
+    // dereferenced on the main thread while the app runs.
+    let item = unsafe { &*(pointer as *const NSStatusItem) };
+    item.setVisible(visible);
 }
 
 #[derive(Deserialize, Default)]
@@ -497,14 +382,8 @@ pub fn menubar_state() -> MenubarState {
 }
 
 #[tauri::command]
-pub async fn toggle_menubar(app: AppHandle) -> MenubarState {
-    // Async commands run off the main thread, so reading the tray rect (which
-    // hops to the main thread and waits) is safe and gives the collapse guard
-    // the same geometry as a tray click.
-    let arrow_rect = app
-        .tray_by_id(TRAY_ID)
-        .and_then(|tray| tray.rect().ok().flatten());
-    toggle(&app, arrow_rect);
+pub fn toggle_menubar(app: AppHandle) -> MenubarState {
+    toggle(&app);
     snapshot()
 }
 
