@@ -80,5 +80,5 @@ pnpm verify
 ## 文档
 
 - [架构](docs/architecture.md) · [代码规范](docs/code-standards.md) · [设置](docs/settings.md)
-- [设计](DESIGN.md) · [性能](docs/performance.md)
+- [发布](docs/releases.md) · [设计](DESIGN.md) · [性能](docs/performance.md)
 - 模板来源：[appbox](https://github.com/biugle/appbox)

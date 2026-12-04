@@ -10,7 +10,7 @@ test('release notes retain human notes and actual commits', () => {
     '- A change\n\n- fix: real change (abc)',
   )
 })
-test('updates are versioned and signed for every supported desktop architecture', () => {
+test('updates are versioned and signed for every bundled desktop architecture', () => {
   const args = {
     files: ['Box.app.tar.gz', 'Box_1.0.0_x64-setup.exe', 'Box_1.0.0_amd64.AppImage'],
     signature: () => 'signed',
@@ -24,6 +24,9 @@ test('updates are versioned and signed for every supported desktop architecture'
   assert.match(manifest.platforms['windows-x86_64'].url, /releases\/download\/v1\.0\.0\//)
   assert.throws(() => makeManifest({ ...args, signature: () => '' }))
   assert.throws(() => makeManifest({ ...args, files: args.files.slice(1) }))
+
+  const macOnly = makeManifest({ ...args, files: ['Box.app.tar.gz'] })
+  assert.deepEqual(Object.keys(macOnly.platforms), ['darwin-aarch64', 'darwin-x86_64'])
 })
 test('archival preserves concurrently published versions and fresh unreleased notes', () => {
   const newer = { version: '0.2.0', notes: 'newer' },

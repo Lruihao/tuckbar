@@ -1,57 +1,89 @@
 # Updates and releases
 
-## First configuration
+TuckBar ships **macOS Universal** builds. The folding mechanism is macOS-only, so the release pipeline
+does not publish Windows or Linux installers. The updater feed is served from GitHub Releases.
 
-Repository automation is disabled in the scaffold. Dependabot and the Check/Release/Website workflows
-live in `templates/github/`, outside GitHub's active paths. Copy only the required examples using the
-[activation guide](../templates/github/README.md) before configuring a real product's release flow.
-Local verification/build/release-preparation commands remain manual.
+## Updater configuration
 
-1. Create your own GitHub repository and choose a unique reverse-DNS identifier.
-2. Run `pnpm configure --name "My App" --id com.example.myapp --repository owner/repo`.
-3. Generate an updater key with `pnpm exec tauri signer generate -w /safe/location/app.key`.
-4. Put the public key in the GitHub secret `APPBOX_UPDATER_PUBLIC_KEY`, the private key in
-   `TAURI_SIGNING_PRIVATE_KEY`, and its password (if used) in `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
-   Keep a secure backup of the private key; never commit it.
-5. Configure local release testing with `pnpm configure --updater-key "PUBLIC_KEY" --updates`.
+`app.config.json` is the source of truth:
 
-Updater signing is mandatory for published automatic updates. Apple/Windows OS code signing is separate:
-macOS uses optional `APPLE_*` secrets through Tauri; Windows production signing requires the project's
-certificate and a reviewed Tauri signing configuration. Unsigned OS packages can show platform warnings.
+- `repository` is `Lruihao/tuckbar`.
+- `updates.enabled` is `true`; debug builds never check for updates.
+- `updates.publicKey` is the Tauri updater public key. It is public and safe to commit.
+- `updates.endpoint` is
+  `https://github.com/Lruihao/tuckbar/releases/latest/download/latest.json`.
 
-## Automated pipeline
+The matching **private key** must never enter the repository. Add it to the GitHub repository as
+`TAURI_SIGNING_PRIVATE_KEY`, and add its password as `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` if the key is
+encrypted. The release workflow refuses to publish without the private key.
 
-After activating `templates/github/workflows/release.yml` as `.github/workflows/release.yml`,
-`git tag vX.Y.Z` + `git push origin vX.Y.Z` triggers the release pipeline:
+```sh
+gh secret set TAURI_SIGNING_PRIVATE_KEY -R Lruihao/tuckbar < /safe/location/tuckbar.key
+gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD -R Lruihao/tuckbar < /safe/location/tuckbar.key.password
+```
 
-Use `pnpm release:prepare <version>` first in the new project's own Git repository. It validates semantic
-version/tag reuse, fills an empty unreleased note from real reachable commits, and synchronizes product,
-Cargo/lock/Tauri and page title metadata. It does not commit, tag or push. Run `pnpm verify`, review and
-commit the resulting changes, then push that version's tag.
+Keep a secure backup of the key and password. Installed apps only accept updates signed by the matching
+public key, so rotating the key requires a new public key release and a manual update path for existing
+users.
 
-1. Check signing setup, collect the exact unreleased fragment and real commit range, create a draft release.
-2. Build macOS Universal, Windows x64 NSIS, Linux x64 AppImage/deb with a version stamped from the tag.
-3. Wait for every build. Download all assets and verify each supported updater artifact has its signature.
-4. Generate one `latest.json`, a user-facing `downloads.json` and `SHA256SUMS.txt` from actual artifacts,
-   upload them with full history/CHANGELOG, then publish. Already-published tags cannot be reused.
-   Prereleases remain prereleases and do not replace the stable latest release.
-5. Archive records to the default branch with a non-forced push and bounded retries; consume only the exact
-   released summary, preserving concurrent new unreleased changes.
-6. Website's completed Release `workflow_run` rebuilds trusted default-branch source with published
-   download metadata and deploys through GitHub Pages. This avoids the `GITHUB_TOKEN` release-event trap.
+Apple code signing and notarization are optional and separate from updater signing. The workflow passes
+the standard `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`,
+`APPLE_PASSWORD`, and `APPLE_TEAM_ID` secrets to Tauri when present. Without them the DMG is unsigned
+and macOS may show a Gatekeeper warning.
 
-The feed belongs to the configured repository, never this template's source. Runtime defaults to updates
-off when repository/key setup is absent. Debug builds never check. A manual check only checks; the explicit
-“Download & restart” action downloads, verifies and installs. Settings save before restart.
+## Release flow
 
-Only the new version's notes are shown in About when an update exists. Full history stays in the repository
-and release assets. No generated `latest.json`, private keys, installers or historical archives enter the
-frontend bundle. The manifest is created once after all matrix builds to avoid concurrent upload races.
-Stable publication uses GitHub's semantic `make_latest=legacy` policy instead of force-promoting a slower,
-older release. Website download classification and build-time generation share the same pure module.
+The release pipeline is active in `.github/workflows/release.yml`. Pushing a `v*` tag triggers it.
+
+1. Run `pnpm release:prepare <version>`. It validates the semantic version and tag reuse, fills an empty
+   unreleased note from real reachable commits when needed, and synchronizes the product, package,
+   Cargo, Tauri, and page metadata. It does not commit, tag, or push.
+2. Review `changes/unreleased.md`, run `pnpm verify`, and commit the prepared metadata.
+3. Create and push the tag: `git tag v<version> && git push origin v<version>`.
+4. The workflow:
+   - creates a draft release and collects the exact release notes and commit range;
+   - builds a macOS Universal DMG and a signed `.app.tar.gz` updater archive;
+   - generates `latest.json` for `darwin-aarch64` and `darwin-x86_64`, plus `downloads.json` and
+     `SHA256SUMS.txt` from the actual artifacts;
+   - publishes stable or prerelease releases with the full changelog and archives the released notes
+     back to the default branch.
+5. Already-published tags cannot be reused. Prerelease tags remain prereleases and do not replace the
+   stable `latest` release.
+
+The pipeline publishes these assets:
+
+| Asset                             | Purpose                                        |
+| --------------------------------- | ---------------------------------------------- |
+| `TuckBar_<version>_universal.dmg` | User download                                  |
+| `TuckBar.app.tar.gz`              | Updater archive                                |
+| `TuckBar.app.tar.gz.sig`          | Tauri signature checked before installation    |
+| `latest.json`                     | Updater feed served by the configured endpoint |
+| `downloads.json`                  | Website download metadata                      |
+| `SHA256SUMS.txt`                  | Artifact checksums                             |
+| `CHANGELOG.md`                    | Full release history                           |
+
+The website deployment workflow is not enabled by this pipeline; `downloads.json` is produced so a
+website workflow can consume it later.
+
+## CI
+
+`.github/workflows/ci.yml` checks every push and pull request:
+
+- frontend formatting, types, tests, configuration checks, and both production builds on Ubuntu;
+- native build, Rust formatting/checks, and Rust tests on macOS.
+
+CI does not sign, package, or publish releases.
+
+## Update behavior
+
+The app checks `latest.json` only in release builds when updates are enabled. A manual check only checks;
+the explicit **Download & restart** action downloads, verifies, and installs. Preferences are saved
+before restart. Only the new version's notes are shown when an update exists; full history remains in
+`CHANGELOG.md` and the release assets.
 
 ## Verification before publishing
 
-Run `pnpm verify`, review [changes/unreleased.md](../changes/unreleased.md), check branding/key setup,
-and test installation/update between two signed versions on each target OS. Local checks here do not prove
-Windows/Linux packaging or real signed upgrades; those need their CI/OS test environments.
+Run `pnpm verify`, review `changes/unreleased.md`, confirm the signing secret is set, and test an
+installation/update between two signed versions on Apple Silicon and Intel Macs. Local checks do not
+prove Apple notarization or a real signed upgrade; those require the CI environment and Apple
+credentials.

@@ -10,17 +10,18 @@ production frontend builds. **58 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
-| Desktop JS/CSS gzip | 35,350 bytes  | 65,536 bytes           |
-| Website JS/CSS gzip | 25,097 bytes  | 32,768 bytes           |
+| Desktop JS/CSS gzip | 35,552 bytes  | 65,536 bytes           |
+| Website JS/CSS gzip | 25,387 bytes  | 32,768 bytes           |
 | Source screenshots  | 219,300 bytes | 1,048,576 bytes        |
 | Runtime JS packages | 2             | app.config.json budget |
 
 ## Native acceptance
 
 The optimized macOS ARM64 app bundle built locally at 5.85 MiB; the native executable is 6,080,976
-bytes. The app runs as an accessory with two native status items (the spacer is hidden while the bar is
-expanded) and creates no webview until Settings is opened; the first launch of the identifier opened the
-guide, and later launches did not.
+bytes. A signed release build also produced `TuckBar.app.tar.gz` (2.63 MiB) and its `.sig` using the
+configured updater key. The app runs as an accessory with two native status items (the spacer is hidden
+while the bar is expanded) and creates no webview until Settings is opened; the first launch of the
+identifier opened the guide, and later launches did not.
 
 Driving the real app and reading the status-item window geometry confirmed:
 
@@ -61,6 +62,8 @@ rendering and the plugin/capability wiring are covered by the build, source and 
 
 The eight catalogs and the updated guide copy are covered by the source checks; this acceptance did
 not re-render every language in the native window. Both production bundles passed their size budgets,
-but the website's browser interaction walkthrough was not re-run in this session. Signed updates,
-Windows/Linux hosts and macOS 27 were not tested; the updater remains unconfigured and the menu bar
-layout targets the pre-27 status-item behavior.
+but the website's browser interaction walkthrough was not re-run in this session. The updater is now
+configured for GitHub Releases (`latest.json`) with a committed public key and a generated signing key;
+an end-to-end signed update between two published versions and Apple notarization were not tested in
+this acceptance. Windows/Linux hosts and macOS 27 were not tested; the menu bar layout targets the
+pre-27 status-item behavior.

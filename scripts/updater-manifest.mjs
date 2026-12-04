@@ -4,10 +4,11 @@ import { validVersion } from './versions.mjs'
 export function makeManifest({ files, signature, repository, version, notes }) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository) || !validVersion(version))
     throw new Error('Invalid release identity')
-  const find = (expression) => {
+  const find = (expression, required = true) => {
     const matches = files.filter((name) => expression.test(name))
-    if (matches.length !== 1)
+    if (matches.length > 1 || (required && matches.length === 0))
       throw new Error(`Expected exactly one updater artifact for ${expression}`)
+    if (matches.length === 0) return null
     const name = matches[0],
       sig = signature(name + '.sig').trim()
     if (!sig) throw new Error(`Missing signature for ${name}`)
@@ -17,18 +18,19 @@ export function makeManifest({ files, signature, repository, version, notes }) {
     }
   }
   const mac = find(/\.app\.tar\.gz$/),
-    windows = find(/-setup\.exe$/i),
-    linux = find(/\.AppImage$/)
+    windows = find(/-setup\.exe$/i, false),
+    linux = find(/\.AppImage$/, false)
+  const platforms = {
+    'darwin-aarch64': mac,
+    'darwin-x86_64': mac,
+  }
+  if (windows) platforms['windows-x86_64'] = windows
+  if (linux) platforms['linux-x86_64'] = linux
   return {
     version,
     notes,
     pub_date: new Date().toISOString(),
-    platforms: {
-      'darwin-aarch64': mac,
-      'darwin-x86_64': mac,
-      'windows-x86_64': windows,
-      'linux-x86_64': linux,
-    },
+    platforms,
   }
 }
 if (process.argv[1]?.endsWith('updater-manifest.mjs')) {

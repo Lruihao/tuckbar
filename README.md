@@ -92,5 +92,5 @@ fold engine; preferences are maintained by `src/lib/settings.ts` and `src-tauri/
 ## Documentation
 
 - [Architecture](docs/architecture.md) · [Code standards](docs/code-standards.md) · [Settings](docs/settings.md)
-- [Design](DESIGN.md) · [Performance](docs/performance.md)
+- [Releases](docs/releases.md) · [Design](DESIGN.md) · [Performance](docs/performance.md)
 - Template source: [appbox](https://github.com/biugle/appbox)
