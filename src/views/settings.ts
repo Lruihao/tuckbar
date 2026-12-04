@@ -13,9 +13,9 @@ export const THEME_LABELS: Record<Preferences['theme'], Key> = {
   dark: '深色',
 }
 const SECTIONS: Record<Section, Key> = {
-  appearance: '外观',
   general: '通用',
   configuration: '配置',
+  appearance: '外观',
   about: '关于',
 }
 const WEIGHTS: Record<number, Key> = { 400: '常规', 500: '适中', 600: '半粗', 700: '加粗' }

@@ -70,6 +70,7 @@ async function boot() {
   dispose = (await import('./main')).disposeApplication
   await vi.waitFor(() => expect(requestClose).toBeTypeOf('function'))
   document.querySelector<HTMLButtonElement>('[data-page="settings"]')!.click()
+  document.querySelector<HTMLButtonElement>('[data-section="appearance"]')!.click()
 }
 
 it('waits for pending saves and coalesces repeated native close requests', async () => {

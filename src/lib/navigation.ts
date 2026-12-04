@@ -5,8 +5,11 @@ export function routeFromHash(hash: string): { page: Page; section: Section } {
   return {
     page: page === 'settings' ? 'settings' : 'menu',
     section:
-      section === 'general' || section === 'configuration' || section === 'about'
+      section === 'general' ||
+      section === 'configuration' ||
+      section === 'appearance' ||
+      section === 'about'
         ? section
-        : 'appearance',
+        : 'general',
   }
 }

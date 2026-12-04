@@ -61,6 +61,7 @@ it('opens settings, persists theme and language, and keeps keyboard focus', asyn
   await boot()
   expect(document.querySelector<HTMLButtonElement>('[data-toggle-menubar]')?.disabled).toBe(true)
   document.querySelector<HTMLButtonElement>('[data-page="settings"]')!.click()
+  document.querySelector<HTMLButtonElement>('[data-section="appearance"]')!.click()
   const dark = document.querySelector<HTMLButtonElement>('[data-theme-choice="dark"]')!
   dark.focus()
   dark.click()
@@ -80,6 +81,7 @@ it('opens settings, persists theme and language, and keeps keyboard focus', asyn
 it('applies typography immediately and previews compatible imports before replacing saved preferences', async () => {
   await boot()
   document.querySelector<HTMLButtonElement>('[data-page="settings"]')!.click()
+  document.querySelector<HTMLButtonElement>('[data-section="appearance"]')!.click()
   const weight = document.querySelector<HTMLSelectElement>('[data-preference="fontWeight"]')!
   weight.value = '700'
   weight.dispatchEvent(new Event('change'))

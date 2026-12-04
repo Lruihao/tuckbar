@@ -10,7 +10,7 @@ production frontend builds. **58 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
-| Desktop JS/CSS gzip | 35,352 bytes  | 65,536 bytes           |
+| Desktop JS/CSS gzip | 35,350 bytes  | 65,536 bytes           |
 | Website JS/CSS gzip | 25,097 bytes  | 32,768 bytes           |
 | Source screenshots  | 219,300 bytes | 1,048,576 bytes        |
 | Runtime JS packages | 2             | app.config.json budget |
@@ -33,9 +33,10 @@ Driving the real app and reading the status-item window geometry confirmed:
   slot — while the collapsed bar hid every icon left of the arrow and kept the arrow in place.
   Auto-fold ran at the default 10 s delay, and two consecutive auto-collapse cycles stayed stable.
 - Right-clicking the arrow showed `设置…` / `退出 TuckBar`; `设置` opened the 940×641 settings window
-  on demand, whose guide read `按住 ⌘ 拖动箭头到目标位置…` / `箭头本身就是折叠标记…`. Closing the
-  window left the app running and the menu bar arrow kept folding; the window's 展开图标/收起图标
-  button toggled the bar through the native command.
+  on demand, whose guide read `按住 ⌘ 拖动箭头到目标位置…` / `箭头本身就是折叠标记…`. The tabs read
+  通用/配置/外观/关于, the window opened on 通用, and the third 外观 tab rendered the appearance panel.
+  Closing the window left the app running and the menu bar arrow kept folding; the window's
+  展开图标/收起图标 button toggled the bar through the native command.
 - Relaunch restored the saved status-item layout. ⌘-dragging the arrow from x=998 to x=1040 and
   collapsing aligned the hidden spacer to the new position (right edge 1019), kept the arrow
   visible and hid the icons to its left; expanding again showed only the arrow, and auto-fold

@@ -60,6 +60,7 @@ async function boot() {
   dispose = (await import('./main')).disposeApplication
   await vi.waitFor(() => expect(document.querySelector('.menu-page')).not.toBeNull())
   document.querySelector<HTMLButtonElement>('[data-page="settings"]')!.click()
+  document.querySelector<HTMLButtonElement>('[data-section="appearance"]')!.click()
 }
 function about() {
   document.querySelector<HTMLButtonElement>('[data-section="about"]')!.click()
