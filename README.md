@@ -1,67 +1,96 @@
 # TuckBar
 
-轻量菜单栏图标收纳工具。点一下菜单栏上的箭头，暂时不用的图标就被推到可视区域之外；
-再点一下，它们立刻回来。无需辅助功能、屏幕录制或任何系统权限。
+English · [简体中文](README.zh-CN.md)
 
-基于 Tauri 2、Rust 和系统 WebView，设置窗口只在打开时创建，常驻部分只有两个原生菜单栏状态项
-（展开时只显示箭头）。
+A lightweight menu bar icon organizer. Click the arrow in the menu bar and the icons you rarely use
+move out of view; click again and they return instantly. No Accessibility, Screen Recording, or any
+other system permission required.
 
-## 工作原理
+Built with Tauri 2, Rust, and the system WebView. The settings window is created only when opened; at
+idle, the app is just two native menu bar status items (only the arrow is visible when expanded).
 
-- 菜单栏上只有一个可见的箭头（切换按钮）；它左侧有一个展开时隐藏的占位状态项，负责撑开折叠宽度。
-- 收起时把占位项撑到 10,000 pt（覆盖最宽显示器），占位项左侧的图标被挤出菜单栏；
-  展开时把它恢复为最小宽度并隐藏，菜单栏上不会留下分隔线或空白。
-- 这是 Hidden Bar、Dozer 等工具在 macOS 26 及更早版本上使用的经典方案，
-  不依赖 macOS 27 才提供的原生菜单栏可见性接口。
-- 箭头本身就是折叠标记：箭头左侧的图标会在收起时隐藏，右侧的保持可见。占位项在每次收起前
-  自动对齐到箭头左侧；两个状态项的位置都由系统持久化，拖动箭头后收纳边界会跟着移动。
+## Preview
 
-## 首次使用
+### Menu bar
 
-1. 启动后，菜单栏出现箭头；箭头本身就是收纳标记。首次启动会打开设置窗口。
-2. 按住 ⌘ 拖动箭头到目标位置：箭头左侧的图标会在收起时隐藏，右侧的保持可见。
-3. 点击箭头收纳或展开。右键箭头可以打开设置或退出。
-4. 在「设置 → 通用」里调整自动收起、延迟和开机自启动。
+![Menu bar expanded and collapsed](docs/images/menubar.png)
 
-## 开发
+The arrow itself marks the fold boundary. When expanded there is no separator line or blank slot, and
+the icons left of the arrow stay visible; when collapsed those icons are tucked away while the arrow
+and the icons to its right remain visible.
 
-需要 Node.js 22.12+、pnpm 10、Rust 1.90+，以及
-[Tauri 前置环境](https://v2.tauri.app/start/prerequisites/)（macOS 为 Xcode 命令行工具）。
+### Main window
+
+![TuckBar main window](docs/images/main-interface.png)
+
+The main window shows the current fold state, lets you expand or collapse with one click, and explains
+how to adjust the boundary by ⌘-dragging the arrow.
+
+## How it works
+
+- The menu bar shows a single visible arrow (the toggle). An invisible spacer status item sits to its
+  left, hidden while expanded, and carries the fold width.
+- Collapsing expands the spacer to 10,000 pt (wider than the widest display), pushing every icon to its
+  left off the visible menu bar; expanding restores it to the minimum width and hides it, leaving no
+  separator line or blank slot.
+- This is the classic approach used by Hidden Bar, Dozer, and similar tools on macOS 26 and earlier. It
+  does not rely on the native menu bar visibility APIs introduced in macOS 27.
+- The arrow itself is the fold marker: icons to its left hide when collapsed, while icons to its right
+  stay visible. Before every fold the spacer is aligned to the arrow's saved position. Both status item
+  positions are persisted by macOS, so dragging the arrow moves the boundary with it.
+
+## Getting started
+
+1. After launch, an arrow appears in the menu bar; the arrow is the fold marker. The settings window
+   opens on first launch.
+2. Hold ⌘ and drag the arrow into place: icons to its left hide when collapsed, icons to its right stay
+   visible.
+3. Click the arrow to collapse or expand. Right-click it to open Settings or Quit.
+4. Adjust auto-fold, the delay, and launch at login in Settings → General.
+
+## Development
+
+Requires Node.js 22.12+, pnpm 10, Rust 1.90+, and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) (Xcode Command Line Tools on macOS).
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm app:dev     # 原生应用（菜单栏工具的真实行为只能在这里验证）
-pnpm dev         # 浏览器预览（仅界面，无法控制系统菜单栏）
+pnpm app:dev     # native app (the real menu bar behavior can only be verified here)
+pnpm dev         # browser preview (UI only; cannot control the system menu bar)
 ```
 
-构建可移动运行的应用：
+Build a movable app bundle:
 
 ```sh
 pnpm app:build -- --bundles app
 ```
 
-验证（格式、类型、前端测试、脚本测试、Rust 检查、Rust 测试、两套前端构建预算）：
+Verify (formatting, types, frontend tests, script tests, Rust checks, Rust tests, and both frontend
+build budgets):
 
 ```sh
 pnpm verify
 ```
 
-`app.config.json` 是名称、标识、版本、窗口和资源预算的单一来源；修改后运行 `pnpm configure`
-同步 Tauri 元数据。`src-tauri/src/menubar.rs` 负责折叠引擎；偏好由
-`src/lib/settings.ts` 与 `src-tauri/src/preferences.rs` 共同维护。
+`app.config.json` is the single source for the name, identifier, version, window, and resource budgets;
+run `pnpm configure` after changing it to sync the Tauri metadata. `src-tauri/src/menubar.rs` owns the
+fold engine; preferences are maintained by `src/lib/settings.ts` and `src-tauri/src/preferences.rs`.
 
-## 限制
+## Limitations
 
-- 不要同时运行其他菜单栏折叠工具（iBar、Hidden Bar、Dozer 等）：它们会把彼此的状态项推出屏幕，
-  导致新工具看起来「消失」。迁移时先退出旧工具，并在系统设置中移除它的登录项。
-- 面向上限为 macOS 26 的菜单栏布局；macOS 27 改动了菜单栏架构，第三方状态项撑宽的做法可能被忽略。
-- macOS 自身项目（时钟、控制中心等）永远保持可见。
-- 收纳范围由箭头左侧决定；箭头就是标记，把要收纳的图标拖到箭头左边即可。
-- 自动收起只在展开后计时；菜单打开时不会打断。
-- 可在「设置 → 通用」中开启开机自启动，也可在系统设置 → 通用 → 登录项中查看。
+- Do not run other menu bar folding tools (iBar, Hidden Bar, Dozer, etc.) at the same time: they push
+  each other's status items offscreen, making the new tool appear to "disappear." Quit the old tool and
+  remove its login item in System Settings before migrating.
+- Targets the menu bar layout up to macOS 26; macOS 27 changed the menu bar architecture, and the
+  third-party status-item widening approach may be ignored.
+- macOS's own items (Clock, Control Center, etc.) always remain visible.
+- The fold boundary is determined by the left side of the arrow; the arrow is the marker, so drag the
+  icons you want to fold to its left.
+- Auto-fold starts counting only after expansion; opening a menu does not interrupt it.
+- Enable launch at login in Settings → General, or check it in System Settings → General → Login Items.
 
-## 文档
+## Documentation
 
-- [架构](docs/architecture.md) · [代码规范](docs/code-standards.md) · [设置](docs/settings.md)
-- [设计](DESIGN.md) · [性能](docs/performance.md)
-- 模板来源：[appbox](https://github.com/biugle/appbox)
+- [Architecture](docs/architecture.md) · [Code standards](docs/code-standards.md) · [Settings](docs/settings.md)
+- [Design](DESIGN.md) · [Performance](docs/performance.md)
+- Template source: [appbox](https://github.com/biugle/appbox)
