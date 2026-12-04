@@ -10,8 +10,8 @@ production frontend builds. **58 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
-| Desktop JS/CSS gzip | 35,342 bytes  | 65,536 bytes           |
-| Website JS/CSS gzip | 25,091 bytes  | 32,768 bytes           |
+| Desktop JS/CSS gzip | 35,352 bytes  | 65,536 bytes           |
+| Website JS/CSS gzip | 25,097 bytes  | 32,768 bytes           |
 | Source screenshots  | 219,300 bytes | 1,048,576 bytes        |
 | Runtime JS packages | 2             | app.config.json budget |
 

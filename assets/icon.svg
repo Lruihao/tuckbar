@@ -7,8 +7,8 @@
   </defs>
   <rect x="60" y="60" width="904" height="904" rx="220" fill="url(#tuckbar-bg)" />
   <g fill="none" stroke="#ffffff" stroke-opacity="0.97" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M360 512h304" stroke-width="46" />
-    <path d="M404 362 512 470 620 362" stroke-width="54" />
-    <path d="m404 662 108-108 108 108" stroke-width="54" />
+    <path d="M512 360v304" stroke-width="46" />
+    <path d="M362 404 470 512 362 620" stroke-width="54" />
+    <path d="M662 404 554 512 662 620" stroke-width="54" />
   </g>
 </svg>
