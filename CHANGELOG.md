@@ -1,13 +1,31 @@
 # Changelog
 
-## Unreleased
+## 0.1.0
 
-- Lightweight Tauri shell with welcome, Hello World, settings and native window controls.
-- Eight system-matched languages, instant appearance/font settings and accessible dropdowns.
-- Compatible JSON/HTTPS configuration transfer and bounded atomic preferences.
-- Signed updates and opt-in cross-platform CI, release and website deployment templates.
-- User-facing website with bidirectional perspective screenshots, downloads, changelog, FAQ and GitHub Stars.
-- Reusable architecture, clean-code/performance rules, developer skills and documented verification.
-- Repository automation defaults off; Dependabot and workflow configurations are inactive examples.
+- 新增原生命令栏折叠引擎：菜单栏只显示切换箭头，另有展开时隐藏的占位状态项；无可见分隔线，无需辅助功能或屏幕录制权限。
+- 新增自动收起与 5/10/20/30/60 秒延迟，偏好与桌面壳共用同一份原子写入的配置文件。
+- 两个状态项的位置随系统持久化；每次收起前占位项自动对齐到箭头左侧再撑开，展开后隐藏，不留下空白。
+- 启动时恢复状态项可见性，并在启用自动收起时直接收纳。
+- 设置窗口按需创建，关闭后应用继续驻留菜单栏并保持折叠可用；启动时不显示 Dock 图标，右键菜单提供设置与退出。
+- 关闭设置窗口后恢复菜单栏附件模式，Dock 不再残留已打开的 TuckBar 图标。
+- 设置 → 通用新增开机自启动开关（官方 autostart 插件）。
+- 应用图标与展开按钮改为左右箭头，展开按钮不再使用上下箭头。
+- 菜单栏导航图标改为独立的菜单栏图标，主界面标题不再重复使用软件 logo。
+- 设置标签页调整为通用、配置、外观、关于，打开设置时默认显示通用。
+- 启用 GitHub Actions 发布流程：`v*` 标签触发 macOS Universal DMG、签名更新包和 GitHub Release。
+- 配置应用内更新服务：GitHub Releases 的 `latest.json` 端点与 Tauri 签名公钥，安装更新前验证签名。
+- 新增托盘菜单的多语言同步、原生状态事件和「菜单栏收纳」主页，支持一键收起/展开。
+- 保留模板的八种语言、外观、配置导入导出、单实例和退出前等待保存等基础能力。
 
-Detailed pending release notes are maintained in [changes/unreleased.md](changes/unreleased.md).
+- docs(readme): refresh the main window preview (af3e3db)
+- docs(repo): track the project development rules (1914f86)
+- feat(release): add signed GitHub release pipeline (09b57a7)
+- feat(ui): replace the menu tab icon and remove the hero mark (6d1fa62)
+- docs(readme): add English version and preview screenshots (14e4396)
+- fix(macos): remove the Dock icon after closing settings (e1646c8)
+- feat(settings): move appearance to the third tab (123ab4d)
+- feat(menubar): remove the visible separator line (feb1631)
+- fix: draw the fold spacer as a small accent divider (bb38d28)
+- style: use horizontal arrows in the app icon and expand control (d71076b)
+- feat: add launch at login and keep the utility running after window close (11f1447)
+- feat: add TuckBar menu bar icon organizer (c5d0ddb)
