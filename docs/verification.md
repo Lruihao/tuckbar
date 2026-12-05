@@ -1,6 +1,6 @@
-# TuckBar verification — 0.1.0
+# TuckBar verification — 0.2.0
 
-Recorded on 2026-12-04 for the macOS menu bar organizer on macOS 15.8 (Darwin 24.6.0), Apple Silicon.
+Recorded on 2026-12-05 for the macOS menu bar organizer on macOS 15.8 (Darwin 24.6.0), Apple Silicon.
 
 ## Source gates
 
@@ -10,7 +10,7 @@ production frontend builds. **59 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
-| Desktop JS/CSS gzip | 36,431 bytes  | 65,536 bytes           |
+| Desktop JS/CSS gzip | 36,443 bytes  | 65,536 bytes           |
 | Website JS/CSS gzip | 25,387 bytes  | 32,768 bytes           |
 | Source screenshots  | 219,300 bytes | 1,048,576 bytes        |
 | Runtime JS packages | 2             | app.config.json budget |
@@ -19,9 +19,10 @@ production frontend builds. **59 tests passed.**
 
 The optimized macOS ARM64 app bundle built locally at 5.94 MiB; the native executable is 6,176,368
 bytes. A signed release build also produced `TuckBar.app.tar.gz` (2.67 MiB) and its `.sig` using the
-configured updater key. The app runs as an accessory with two native status items (the spacer is hidden
-while the bar is expanded) and creates no webview until Settings is opened; the first launch of the
-identifier opened the guide, and later launches did not.
+configured updater key. The v0.2.0 GitHub Release is published with a Universal DMG, the signed updater
+archive, `latest.json`, `downloads.json`, and checksums. The app runs as an accessory with two native
+status items (the spacer is hidden while the bar is expanded) and creates no webview until Settings is
+opened; the first launch of the identifier opened the guide, and later launches did not.
 
 Driving the real app and reading the status-item window geometry confirmed:
 
