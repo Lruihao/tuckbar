@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- 新增全局快捷键开关（⌥⌘T），可在任意应用中收起或展开菜单栏图标。
+- 托盘右键菜单新增“展开图标”“收起图标”和“暂停自动收起 30 分钟”快捷操作。
+- 通用设置新增“启动时收起”开关；暂停自动收起期间不会触发自动收纳。
+- 新增 `pnpm release` 一键发版：同步版本、运行验证、提交并打标签，推送前由用户确认。
+
+- chore(release): prepare 0.2.0 (ae68201)
+- feat(release): add a one-command local release script (6505fc2)
+- feat(menubar): add global shortcut and tray quick actions (7acec1b)
+- docs(release): archive 0.1.0 (b778a0f)
+- fix(release): resolve the draft release and skip empty Apple signing (6a117b7)
+
 ## 0.1.0
 
 - 新增原生命令栏折叠引擎：菜单栏只显示切换箭头，另有展开时隐藏的占位状态项；无可见分隔线，无需辅助功能或屏幕录制权限。

@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.2.0",
+    "sha": "ae68201ab8855f7897e12697b0e00ea4571ff580",
+    "date": "2026-12-05T05:10:46.399Z",
+    "notes": "- 新增全局快捷键开关（⌥⌘T），可在任意应用中收起或展开菜单栏图标。\n- 托盘右键菜单新增“展开图标”“收起图标”和“暂停自动收起 30 分钟”快捷操作。\n- 通用设置新增“启动时收起”开关；暂停自动收起期间不会触发自动收纳。\n- 新增 `pnpm release` 一键发版：同步版本、运行验证、提交并打标签，推送前由用户确认。\n\n- chore(release): prepare 0.2.0 (ae68201)\n- feat(release): add a one-command local release script (6505fc2)\n- feat(menubar): add global shortcut and tray quick actions (7acec1b)\n- docs(release): archive 0.1.0 (b778a0f)\n- fix(release): resolve the draft release and skip empty Apple signing (6a117b7)"
+  },
+  {
     "version": "0.1.0",
     "sha": "af3e3db30ec988d39691ca45bc9c85aa8aca3db3",
     "date": "2026-12-05T03:52:04.770Z",
