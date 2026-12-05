@@ -36,20 +36,24 @@ builds an unsigned DMG by default. To enable Developer ID signing/notarization, 
 
 The release pipeline is active in `.github/workflows/release.yml`. Pushing a `v*` tag triggers it.
 
-1. Run `pnpm release:prepare <version>`. It validates the semantic version and tag reuse, fills an empty
-   unreleased note from real reachable commits when needed, and synchronizes the product, package,
-   Cargo, Tauri, and page metadata. It does not commit, tag, or push.
-2. Review `changes/unreleased.md`, run `pnpm verify`, and commit the prepared metadata.
-3. Create and push the tag: `git tag v<version> && git push origin v<version>`.
-4. The workflow:
+1. Run `pnpm release <version>` (or `pnpm release patch|minor|major`). The command requires a clean
+   `main` branch, validates the version, synchronizes all metadata, runs `pnpm verify`, commits
+   `chore(release): prepare <version>`, and creates a local signed (annotated) tag.
+2. Review the commit, then push both the branch and tag:
+   `git push origin main v<version>`.
+3. The workflow:
    - creates a draft release and collects the exact release notes and commit range;
    - builds a macOS Universal DMG and a signed `.app.tar.gz` updater archive;
    - generates `latest.json` for `darwin-aarch64` and `darwin-x86_64`, plus `downloads.json` and
      `SHA256SUMS.txt` from the actual artifacts;
    - publishes stable or prerelease releases with the full changelog and archives the released notes
      back to the default branch.
-5. Already-published tags cannot be reused. Prerelease tags remain prereleases and do not replace the
+4. Already-published tags cannot be reused. Prerelease tags remain prereleases and do not replace the
    stable `latest` release.
+
+`pnpm release` never pushes. If verification fails, the version changes remain uncommitted and no tag is
+created, so the failure can be fixed before publishing. `pnpm release:prepare <version>` remains available
+if you want to inspect the metadata changes before committing and tagging manually.
 
 The pipeline publishes these assets:
 

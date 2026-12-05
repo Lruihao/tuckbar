@@ -78,6 +78,15 @@ pnpm verify
 run `pnpm configure` after changing it to sync the Tauri metadata. `src-tauri/src/menubar.rs` owns the
 fold engine; preferences are maintained by `src/lib/settings.ts` and `src-tauri/src/preferences.rs`.
 
+Prepare a complete release locally with:
+
+```sh
+pnpm release 0.2.0
+```
+
+It synchronizes the version metadata, runs `pnpm verify`, commits, and creates the release tag. Review
+the commit, then push `main` and the tag; the GitHub Actions workflow builds and publishes the release.
+
 ## Limitations
 
 - Do not run other menu bar folding tools (iBar, Hidden Bar, Dozer, etc.) at the same time: they push

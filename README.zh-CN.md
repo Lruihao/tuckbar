@@ -67,6 +67,15 @@ pnpm verify
 同步 Tauri 元数据。`src-tauri/src/menubar.rs` 负责折叠引擎；偏好由
 `src/lib/settings.ts` 与 `src-tauri/src/preferences.rs` 共同维护。
 
+本地准备一次完整发版：
+
+```sh
+pnpm release 0.2.0
+```
+
+它会同步版本元数据、运行 `pnpm verify`、提交并创建发布标签。检查提交无误后推送 `main` 和标签，
+GitHub Actions 会自动构建并发布 Release。
+
 ## 限制
 
 - 不要同时运行其他菜单栏折叠工具（iBar、Hidden Bar、Dozer 等）：它们会把彼此的状态项推出屏幕，

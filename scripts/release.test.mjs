@@ -4,6 +4,7 @@ import { composeNotes } from './release-notes.mjs'
 import { makeManifest } from './updater-manifest.mjs'
 import { consumeSummary, mergeRecords } from './archive-release.mjs'
 import { compareVersions, validVersion } from './versions.mjs'
+import { nextVersion } from './release.mjs'
 test('release notes retain human notes and actual commits', () => {
   assert.equal(
     composeNotes('# Unreleased\n\n- A change\n', ['fix: real change (abc)']),
@@ -41,6 +42,13 @@ test('archival preserves concurrently published versions and fresh unreleased no
     consumeSummary('# Unreleased\n\n- released\n\n- future\n', '# Unreleased\n\n- released\n'),
     '# Unreleased\n\n\n\n- future\n',
   )
+})
+test('release versions can be explicit or derived from patch, minor and major', () => {
+  assert.equal(nextVersion('0.1.0', 'patch'), '0.1.1')
+  assert.equal(nextVersion('0.1.0', 'minor'), '0.2.0')
+  assert.equal(nextVersion('1.2.3', 'major'), '2.0.0')
+  assert.equal(nextVersion('1.2.3', 'v1.3.0'), '1.3.0')
+  assert.equal(nextVersion('1.2.3-beta.2', 'minor'), '1.3.0')
 })
 test('semantic versions order stable and numeric prereleases without treating build metadata as an update', () => {
   assert(validVersion('1.2.3-beta.2+build.7'))

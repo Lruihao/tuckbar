@@ -5,8 +5,8 @@ Recorded on 2026-12-04 for the macOS menu bar organizer on macOS 15.8 (Darwin 24
 ## Source gates
 
 The complete `pnpm verify` passed: Prettier, both TypeScript scopes, 45 frontend tests in 13 files,
-10 script tests, metadata/changelog/runtime guards, rustfmt and `cargo check`, 3 native tests and both
-production frontend builds. **58 tests passed.**
+11 script tests, metadata/changelog/runtime guards, rustfmt and `cargo check`, 3 native tests and both
+production frontend builds. **59 tests passed.**
 
 | Item                | Measured      | Configured limit       |
 | ------------------- | ------------- | ---------------------- |
