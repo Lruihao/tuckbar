@@ -26,10 +26,11 @@ Keep a secure backup of the key and password. Installed apps only accept updates
 public key, so rotating the key requires a new public key release and a manual update path for existing
 users.
 
-Apple code signing and notarization are optional and separate from updater signing. The workflow passes
-the standard `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`,
-`APPLE_PASSWORD`, and `APPLE_TEAM_ID` secrets to Tauri when present. Without them the DMG is unsigned
-and macOS may show a Gatekeeper warning.
+Apple code signing and notarization are optional and separate from updater signing. The release workflow
+builds an unsigned DMG by default. To enable Developer ID signing/notarization, add the standard
+`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`,
+`APPLE_PASSWORD`, and `APPLE_TEAM_ID` secrets and add them to the `tauri-action` env in
+`.github/workflows/release.yml`. Without them the DMG may show a Gatekeeper warning.
 
 ## Release flow
 

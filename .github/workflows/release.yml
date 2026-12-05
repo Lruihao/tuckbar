@@ -30,13 +30,24 @@ jobs:
           test -n "${SIGNING_KEY}" || { echo "::error::Configure TAURI_SIGNING_PRIVATE_KEY before releasing"; exit 1; }
           version="${GITHUB_REF_NAME#v}"
           node scripts/release-notes.mjs "${version}"
-          if gh release view "${GITHUB_REF_NAME}" --json isDraft --jq '.isDraft == false' 2>/dev/null | grep -qx true; then
-            echo "::error::This version is already published; use a new tag"
-            exit 1
+          release_json=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name == \"${GITHUB_REF_NAME}\") | {id,draft} | @json" | head -n1)
+          if [ -n "${release_json}" ]; then
+            if [ "$(printf '%s' "${release_json}" | jq -r .draft)" = "false" ]; then
+              echo "::error::This version is already published; use a new tag"
+              exit 1
+            fi
+          else
+            gh release create "${GITHUB_REF_NAME}" --draft --title "${GITHUB_REF_NAME}" --notes-file release-notes.md
           fi
-          gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --draft --title "${GITHUB_REF_NAME}" --notes-file release-notes.md
+          release_id=""
+          for _ in 1 2 3 4 5; do
+            release_id=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name == \"${GITHUB_REF_NAME}\") | .id" | head -n1)
+            [ -n "${release_id}" ] && break
+            sleep 2
+          done
+          test -n "${release_id}" || { echo "::error::Could not resolve the draft release"; exit 1; }
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
-          echo "release_id=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${GITHUB_REF_NAME}" --jq .id)" >> "${GITHUB_OUTPUT}"
+          echo "release_id=${release_id}" >> "${GITHUB_OUTPUT}"
       - uses: actions/upload-artifact@v4
         with:
           name: release-history
@@ -73,16 +84,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          # Apple Developer ID signing is optional. Add APPLE_CERTIFICATE,
+          # APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID,
+          # APPLE_PASSWORD and APPLE_TEAM_ID here once those credentials exist.
         with:
           releaseId: ${{ needs.prepare.outputs.release_id }}
           tagName: v${{ needs.prepare.outputs.version }}
-          uploadUpdaterJson: false
+          releaseDraft: true
+          includeUpdaterJson: false
           args: --target universal-apple-darwin --bundles dmg
   publish:
     needs: [prepare, build]
