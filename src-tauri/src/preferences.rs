@@ -105,6 +105,7 @@ pub fn save_preferences(app: tauri::AppHandle, preferences: Value) -> Result<(),
     // The menu bar fold behavior follows the same stored preferences, without
     // asking the window to stay alive or poll.
     crate::menubar::apply_preferences(&app, &preferences);
+    crate::apply_global_shortcut(&app, &preferences);
     Ok(())
 }
 

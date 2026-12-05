@@ -17,6 +17,8 @@ export type Preferences = {
   density: 'comfortable' | 'compact'
   autoCollapse: boolean
   autoCollapseSeconds: number
+  startCollapsed: boolean
+  globalShortcut: boolean
   [key: string]: unknown
 }
 export const AUTO_COLLAPSE_DELAYS = [5, 10, 20, 30, 60] as const
@@ -35,6 +37,8 @@ export const DEFAULT_PREFERENCES: Preferences = {
   density: 'comfortable',
   autoCollapse: true,
   autoCollapseSeconds: 10,
+  startCollapsed: true,
+  globalShortcut: false,
 }
 export function normalizePreferences(value: unknown): Preferences {
   const raw =
@@ -97,6 +101,14 @@ export function normalizePreferences(value: unknown): Preferences {
       AUTO_COLLAPSE_DELAYS.some((value) => value === raw.autoCollapseSeconds)
         ? raw.autoCollapseSeconds
         : DEFAULT_PREFERENCES.autoCollapseSeconds,
+    startCollapsed:
+      typeof raw.startCollapsed === 'boolean'
+        ? raw.startCollapsed
+        : DEFAULT_PREFERENCES.startCollapsed,
+    globalShortcut:
+      typeof raw.globalShortcut === 'boolean'
+        ? raw.globalShortcut
+        : DEFAULT_PREFERENCES.globalShortcut,
   }
 }
 export function escapeHtml(value: string): string {

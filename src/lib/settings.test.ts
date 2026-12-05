@@ -24,6 +24,16 @@ it('defaults fold behavior independently and rejects unsupported delays', () => 
   })
   expect(normalizePreferences({ autoCollapseSeconds: 60 }).autoCollapseSeconds).toBe(60)
   expect(normalizePreferences({ autoCollapseSeconds: 'soon' }).autoCollapseSeconds).toBe(10)
+  expect(DEFAULT_PREFERENCES.startCollapsed).toBe(true)
+  expect(DEFAULT_PREFERENCES.globalShortcut).toBe(false)
+  expect(normalizePreferences({ startCollapsed: false, globalShortcut: true })).toMatchObject({
+    startCollapsed: false,
+    globalShortcut: true,
+  })
+  expect(normalizePreferences({ startCollapsed: 'no', globalShortcut: 1 })).toMatchObject({
+    startCollapsed: true,
+    globalShortcut: false,
+  })
 })
 it('escapes external names and release notes instead of executing markup', () => {
   expect(escapeHtml('<img src="x" onerror="run()">')).toBe(

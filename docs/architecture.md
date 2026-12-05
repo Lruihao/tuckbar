@@ -92,7 +92,10 @@ slot. Before each fold the spacer is aligned to the arrow's current saved positi
 10,000 pt, pushing every item left of it outside the visible bar; expanding restores the minimum slot
 and hides the spacer again. The arrow itself is the fold boundary marker. Both positions are autosaved
 so relaunches keep the user's chosen layout, and an arrow dragged to a new position carries the
-boundary with it. The arrow's own click toggles folding; its right-click menu holds Settings and Quit.
+boundary with it. The arrow's own click toggles folding; its right-click menu holds expand, collapse, a 30-minute
+auto-fold pause, Settings and Quit. An optional ⌥⌘T global shortcut registered through the official
+global-shortcut plugin toggles folding from any app. The startup-fold and shortcut choices live in the
+preferences file and are applied natively without adding a frontend dependency.
 The fold state, delay and a single generation counter live in native memory; auto-collapse uses one
 short-lived thread per expansion and never polls. Visual updates hop to the main thread, and state
 changes are emitted to the window as `tuckbar:state`.

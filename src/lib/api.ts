@@ -32,7 +32,13 @@ export type NativeMenuLabels = Record<
   | 'close',
   string
 >
-export type TrayMenuLabels = { settings: string; quit: string }
+export type TrayMenuLabels = {
+  expand: string
+  collapse: string
+  pause: string
+  settings: string
+  quit: string
+}
 export type MenubarState = {
   collapsed: boolean
   autoCollapse: boolean

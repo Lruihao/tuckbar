@@ -35,7 +35,13 @@ export function renderSettings(context: Context): string {
   const { preferences: p, info, section, loadFailed } = context,
     t = translator(p.locale)
   const toggle = (
-    key: 'reduceMotion' | 'checkUpdatesOnLaunch' | 'fontItalic' | 'autoCollapse',
+    key:
+      | 'reduceMotion'
+      | 'checkUpdatesOnLaunch'
+      | 'fontItalic'
+      | 'autoCollapse'
+      | 'startCollapsed'
+      | 'globalShortcut',
     label: Key,
     disabled = loadFailed,
   ) =>
@@ -122,7 +128,7 @@ export function renderSettings(context: Context): string {
         })),
         !p.autoCollapse,
       ),
-    )}${row(h(t('开机自启动')), `<button class="switch" role="switch" aria-label="${h(t('开机自启动'))}" aria-checked="${context.launchAtLogin}" data-launch-at-login ${info.platform === 'web' || loadFailed ? `disabled title="${h(t(loadFailed ? '读取失败' : '浏览器不支持菜单栏'))}"` : ''}><span></span></button>`, h(t('开机自启动说明')))}${row(h(t('启动时检查更新')), toggle('checkUpdatesOnLaunch', '启动时检查更新', !info.updatesReady || loadFailed), h(t('更新检查说明')))}</div>`
+    )}${row(h(t('启动时收起')), toggle('startCollapsed', '启动时收起'), h(t('启动时收起说明')))}${row(h(t('开机自启动')), `<button class="switch" role="switch" aria-label="${h(t('开机自启动'))}" aria-checked="${context.launchAtLogin}" data-launch-at-login ${info.platform === 'web' || loadFailed ? `disabled title="${h(t(loadFailed ? '读取失败' : '浏览器不支持菜单栏'))}"` : ''}><span></span></button>`, h(t('开机自启动说明')))}${row(h(t('全局快捷键')), toggle('globalShortcut', '全局快捷键'), h(t('全局快捷键说明')))}${row(h(t('启动时检查更新')), toggle('checkUpdatesOnLaunch', '启动时检查更新', !info.updatesReady || loadFailed), h(t('更新检查说明')))}</div>`
   } else if (section === 'configuration') {
     const exportDisabled = context.transferBusy || loadFailed ? 'disabled' : ''
     const disabled = context.transferBusy ? 'disabled' : ''

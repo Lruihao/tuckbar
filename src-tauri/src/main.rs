@@ -128,6 +128,23 @@ fn is_first_launch(app: &AppHandle) -> bool {
     true
 }
 
+pub(crate) fn apply_global_shortcut(app: &AppHandle, preferences: &Value) {
+    use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
+
+    let shortcut = Shortcut::new(Some(Modifiers::ALT | Modifiers::META), Code::KeyT);
+    let manager = app.global_shortcut();
+    let _ = manager.unregister(shortcut.clone());
+    if preferences
+        .get("globalShortcut")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+    {
+        if let Err(error) = manager.register(shortcut) {
+            eprintln!("TuckBar: could not register global shortcut: {error}");
+        }
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -135,6 +152,15 @@ fn main() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(
+            tauri_plugin_global_shortcut::Builder::new()
+                .with_handler(|app, _shortcut, event| {
+                    if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        menubar::toggle(app);
+                    }
+                })
+                .build(),
+        )
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             open_settings(app);
         }))
@@ -153,6 +179,7 @@ fn main() {
             }
             let first_launch = is_first_launch(app.handle());
             menubar::setup(app.handle(), first_launch)?;
+            apply_global_shortcut(app.handle(), &preferences::saved_value(app.handle()));
             if first_launch {
                 open_settings(app.handle());
             }
@@ -161,6 +188,9 @@ fn main() {
         .on_menu_event(|app, event| match event.id().as_ref() {
             "shell:quit" | "tuckbar:quit" => quit_app(app),
             "tuckbar:settings" => open_settings(app),
+            "tuckbar:expand" => menubar::set_collapsed(app, false),
+            "tuckbar:collapse" => menubar::set_collapsed(app, true),
+            "tuckbar:pause" => menubar::pause_auto_collapse(app),
             _ => {}
         })
         .invoke_handler(tauri::generate_handler![

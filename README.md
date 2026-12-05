@@ -45,8 +45,10 @@ how to adjust the boundary by ⌘-dragging the arrow.
    opens on first launch.
 2. Hold ⌘ and drag the arrow into place: icons to its left hide when collapsed, icons to its right stay
    visible.
-3. Click the arrow to collapse or expand. Right-click it to open Settings or Quit.
-4. Adjust auto-fold, the delay, and launch at login in Settings → General.
+3. Click the arrow to collapse or expand. Right-click it for expand/collapse, a 30-minute auto-fold
+   pause, Settings, or Quit.
+4. Adjust auto-fold, the delay, launch at login, the launch fold, and the optional ⌥⌘T global shortcut
+   in Settings → General.
 
 ## Development
 

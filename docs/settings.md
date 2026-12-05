@@ -38,10 +38,12 @@ write failures stay visible and recoverable instead of reporting a false success
 Native menu text comes from the desktop catalog through bounded typed IPC. A new locale needs only
 the shared registry and both catalogs; no second native translation table is required.
 
-Menu bar behavior shares the same preference file: `autoCollapse` and `autoCollapseSeconds`
-(5/10/20/30/60 seconds) are normalized in `src/lib/settings.ts` and re-read by the native boundary after
-each successful write. The tray menu labels are synced from the same catalog; the native side never keeps
-a second translation table.
+Menu bar behavior shares the same preference file: `autoCollapse`, `autoCollapseSeconds`
+(5/10/20/30/60 seconds), `startCollapsed` and the `globalShortcut` switch are normalized in
+`src/lib/settings.ts` and re-read by the native boundary after each successful write. The tray menu adds
+expand, collapse and a runtime-only 30-minute auto-fold pause; its labels are synced from the same
+catalog, so the native side never keeps a second translation table. The optional ⌥⌘T shortcut is registered
+in Rust through the official global-shortcut plugin, without adding a frontend runtime dependency.
 
 The shared dropdown explicitly focuses its trigger when opened. Safari/WKWebView does not always focus
 buttons on pointer or accessibility activation, so keyboard selection must not rely on browser defaults.

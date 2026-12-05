@@ -14,7 +14,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::sync::{Mutex, MutexGuard};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Rect, Wry};
@@ -39,6 +39,7 @@ struct FoldState {
     auto_collapse: bool,
     delay_seconds: u64,
     generation: u64,
+    paused_until: Option<Instant>,
 }
 
 impl FoldState {
@@ -48,6 +49,7 @@ impl FoldState {
             auto_collapse: true,
             delay_seconds: DEFAULT_DELAY_SECONDS,
             generation: 0,
+            paused_until: None,
         }
     }
 }
@@ -70,8 +72,8 @@ pub fn snapshot() -> MenubarState {
 }
 
 /// Creates the toggle arrow and the invisible spacer it inflates. The first
-/// launch stays expanded so the guide can explain the arrow; later launches
-/// fold immediately when auto-fold is enabled.
+/// launch stays expanded so the guide explains the arrow; later launches fold
+/// immediately unless the user disabled the launch fold.
 pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
     let menu = tray_menu(app, &TrayLabels::default())?;
     let icon = tauri::image::Image::new(include_bytes!("../icons/tray-expanded.rgba"), 44, 44);
@@ -102,14 +104,19 @@ pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     set_separator_visible(false);
 
-    apply_preferences(app, &crate::preferences::saved_value(app));
-    if first_launch {
-        // First launch stays expanded so the guide introduces the arrow; no
-        // auto-fold countdown starts until the first deliberate
-        // expand/collapse.
+    let preferences = crate::preferences::saved_value(app);
+    apply_preferences(app, &preferences);
+    let start_collapsed = preferences
+        .get("startCollapsed")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    if first_launch || !start_collapsed {
+        // The first launch stays expanded for the guide; disabling the launch
+        // fold also cancels the auto-collapse countdown that apply_preferences
+        // scheduled a moment ago.
         let mut state = state();
         state.generation = state.generation.wrapping_add(1);
-    } else if snapshot().auto_collapse {
+    } else {
         fold_at_launch(app);
     }
     Ok(())
@@ -166,12 +173,15 @@ fn fold_at_launch(app: &AppHandle) {
     });
 }
 
-fn toggle(app: &AppHandle) {
-    let (collapsed, generation) = {
+pub(crate) fn set_collapsed(app: &AppHandle, collapsed: bool) {
+    let generation = {
         let mut state = state();
-        state.collapsed = !state.collapsed;
+        if state.collapsed == collapsed {
+            return;
+        }
+        state.collapsed = collapsed;
         state.generation = state.generation.wrapping_add(1);
-        (state.collapsed, state.generation)
+        state.generation
     };
     apply_visual(app, collapsed);
     emit_state(app);
@@ -180,12 +190,33 @@ fn toggle(app: &AppHandle) {
     }
 }
 
+pub(crate) fn toggle(app: &AppHandle) {
+    let collapsed = state().collapsed;
+    set_collapsed(app, !collapsed);
+}
+
+/// Temporarily suppresses auto-collapse. The pause is runtime-only and resets
+/// when the app relaunches; a later manual toggle can still fold the bar.
+pub(crate) fn pause_auto_collapse(app: &AppHandle) {
+    let mut state = state();
+    state.paused_until = Some(Instant::now() + Duration::from_secs(30 * 60));
+    state.generation = state.generation.wrapping_add(1);
+    drop(state);
+    emit_state(app);
+}
+
 fn schedule_auto_collapse(app: &AppHandle, generation: u64) {
-    let (enabled, delay_seconds) = {
+    let (enabled, delay_seconds, paused) = {
         let state = state();
-        (state.auto_collapse, state.delay_seconds)
+        (
+            state.auto_collapse,
+            state.delay_seconds,
+            state
+                .paused_until
+                .is_some_and(|until| until > Instant::now()),
+        )
     };
-    if !enabled {
+    if !enabled || paused {
         return;
     }
     let app = app.clone();
@@ -351,11 +382,35 @@ fn set_separator_visible(visible: bool) {
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct TrayLabels {
+    pub expand: Option<String>,
+    pub collapse: Option<String>,
+    pub pause: Option<String>,
     pub settings: Option<String>,
     pub quit: Option<String>,
 }
 
 fn tray_menu(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<Menu<Wry>> {
+    let expand = MenuItem::with_id(
+        app,
+        "tuckbar:expand",
+        labels.expand.as_deref().unwrap_or("展开图标"),
+        true,
+        None::<&str>,
+    )?;
+    let collapse = MenuItem::with_id(
+        app,
+        "tuckbar:collapse",
+        labels.collapse.as_deref().unwrap_or("收起图标"),
+        true,
+        None::<&str>,
+    )?;
+    let pause = MenuItem::with_id(
+        app,
+        "tuckbar:pause",
+        labels.pause.as_deref().unwrap_or("暂停自动收起 30 分钟"),
+        true,
+        None::<&str>,
+    )?;
     let settings = MenuItem::with_id(
         app,
         "tuckbar:settings",
@@ -370,9 +425,19 @@ fn tray_menu(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<Menu<Wry>> {
         true,
         None::<&str>,
     )?;
+    let first_separator = PredefinedMenuItem::separator(app)?;
+    let second_separator = PredefinedMenuItem::separator(app)?;
     Menu::with_items(
         app,
-        &[&settings, &PredefinedMenuItem::separator(app)?, &quit],
+        &[
+            &expand,
+            &collapse,
+            &pause,
+            &first_separator,
+            &settings,
+            &second_separator,
+            &quit,
+        ],
     )
 }
 
@@ -389,15 +454,20 @@ pub fn toggle_menubar(app: AppHandle) -> MenubarState {
 
 #[tauri::command]
 pub fn sync_tray_menu(app: AppHandle, labels: TrayLabels) -> Result<(), String> {
-    if [labels.settings.as_deref(), labels.quit.as_deref()]
-        .into_iter()
-        .flatten()
-        .any(|value| {
-            value.trim().is_empty()
-                || value.chars().count() > 120
-                || value.chars().any(char::is_control)
-        })
-    {
+    if [
+        labels.expand.as_deref(),
+        labels.collapse.as_deref(),
+        labels.pause.as_deref(),
+        labels.settings.as_deref(),
+        labels.quit.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .any(|value| {
+        value.trim().is_empty()
+            || value.chars().count() > 120
+            || value.chars().any(char::is_control)
+    }) {
         return Err("Invalid tray menu label".into());
     }
     let menu = tray_menu(&app, &labels).map_err(|error| error.to_string())?;
