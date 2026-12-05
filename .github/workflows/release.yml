@@ -92,7 +92,7 @@ jobs:
           tagName: v${{ needs.prepare.outputs.version }}
           releaseDraft: true
           includeUpdaterJson: false
-          args: --target universal-apple-darwin --bundles dmg
+          args: --target universal-apple-darwin --bundles app,dmg
   publish:
     needs: [prepare, build]
     runs-on: ubuntu-latest
@@ -118,7 +118,8 @@ jobs:
           if [[ "${VERSION}" = *-* ]]; then
             gh release edit "v${VERSION}" --draft=false --prerelease --notes-file release-notes.md
           else
-            release_id=$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/v${VERSION}" --jq .id)
+            release_id=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq ".[] | select(.tag_name == \"v${VERSION}\") | .id" | head -n1)
+            test -n "${release_id}" || { echo "::error::Could not resolve the release"; exit 1; }
             gh api --method PATCH "repos/${GITHUB_REPOSITORY}/releases/${release_id}" -F draft=false -F prerelease=false -f make_latest=legacy -F body=@release-notes.md
           fi
       - uses: actions/upload-artifact@v4
