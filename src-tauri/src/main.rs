@@ -190,6 +190,7 @@ fn main() {
             "tuckbar:settings" => open_settings(app),
             "tuckbar:expand" => menubar::set_collapsed(app, false),
             "tuckbar:collapse" => menubar::set_collapsed(app, true),
+            "tuckbar:reclaim" => menubar::expand_with_reclaim(app),
             "tuckbar:pause" => menubar::pause_auto_collapse(app),
             _ => {}
         })
@@ -221,11 +222,12 @@ fn main() {
                     app.exit(0);
                 } else {
                     #[cfg(target_os = "macos")]
-                    if label == "main" {
+                    if label == "main" && !menubar::reclaiming() {
                         // Showing the settings window activates the app as a
                         // regular application. Once its last window is gone,
                         // return to the menu bar utility's accessory policy so
-                        // no open TuckBar icon remains in the Dock.
+                        // no open TuckBar icon remains in the Dock. A temporary
+                        // reclaim keeps the regular policy until it folds.
                         let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                     }
                     #[cfg(not(target_os = "macos"))]

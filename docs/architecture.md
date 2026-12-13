@@ -94,8 +94,14 @@ and hides the spacer again. The arrow itself is the fold boundary marker. Both p
 so relaunches keep the user's chosen layout, and an arrow dragged to a new position carries the
 boundary with it. The arrow's own click toggles folding; its right-click menu holds expand, collapse, a 30-minute
 auto-fold pause, Settings and Quit. An optional ⌥⌘T global shortcut registered through the official
-global-shortcut plugin toggles folding from any app. The startup-fold and shortcut choices live in the
-preferences file and are applied natively without adding a frontend dependency.
+global-shortcut plugin toggles folding from any app. When the frontmost app's menus still cover
+folded icons, an option-click or the tray's temporary-space action switches to the regular activation
+policy and activates the app: its short menu frees the menu bar area without moving any status item,
+and a Dock icon appears until the bar folds. Collapsing returns activation to the previous app only
+while TuckBar is still frontmost, then restores the accessory policy. This uses public AppKit
+activation and keeps the permission-free contract; the settings window keeps focus and skips reclaim.
+The startup-fold and shortcut choices live in the preferences file and are applied natively without
+adding a frontend dependency.
 The fold state, delay and a single generation counter live in native memory; auto-collapse uses one
 short-lived thread per expansion and never polls. Visual updates hop to the main thread, and state
 changes are emitted to the window as `tuckbar:state`.

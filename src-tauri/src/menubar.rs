@@ -10,6 +10,13 @@
 //!
 //! The arrow itself marks the boundary: users ⌘-drag it into place, and macOS
 //! persists both positions per autosave name.
+//!
+//! When the frontmost app's menus leave too little room, an option-click (or
+//! the tray action) temporarily switches this app to the regular activation
+//! policy and activates it, showing a brief Dock icon. Its short menu frees the
+//! menu bar area without moving any status item; collapsing restores the
+//! previous app and the accessory policy. This uses only public AppKit
+//! activation and needs no additional system permission.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -17,6 +24,8 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+#[cfg(target_os = "macos")]
+use tauri::Manager;
 use tauri::{AppHandle, Emitter, Rect, Wry};
 
 pub const STATE_EVENT: &str = "tuckbar:state";
@@ -40,6 +49,8 @@ struct FoldState {
     delay_seconds: u64,
     generation: u64,
     paused_until: Option<Instant>,
+    reclaiming: bool,
+    previous_frontmost_pid: Option<i32>,
 }
 
 impl FoldState {
@@ -50,6 +61,8 @@ impl FoldState {
             delay_seconds: DEFAULT_DELAY_SECONDS,
             generation: 0,
             paused_until: None,
+            reclaiming: false,
+            previous_frontmost_pid: None,
         }
     }
 }
@@ -71,6 +84,14 @@ pub fn snapshot() -> MenubarState {
     }
 }
 
+/// True while the temporary space reclaim owns the regular activation policy.
+/// The settings-window teardown uses this to avoid hiding the reclaimed menu
+/// bar before the user folds it again.
+#[cfg(target_os = "macos")]
+pub(crate) fn reclaiming() -> bool {
+    state().reclaiming
+}
+
 /// Creates the toggle arrow and the invisible spacer it inflates. The first
 /// launch stays expanded so the guide explains the arrow; later launches fold
 /// immediately unless the user disabled the launch fold.
@@ -90,7 +111,15 @@ pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
                 ..
             } = event
             {
-                toggle(tray.app_handle());
+                #[cfg(target_os = "macos")]
+                let reclaim = option_pressed();
+                #[cfg(not(target_os = "macos"))]
+                let reclaim = false;
+                if reclaim {
+                    expand_with_reclaim(tray.app_handle());
+                } else {
+                    toggle(tray.app_handle());
+                }
             }
         })
         .build(app)?;
@@ -195,6 +224,175 @@ pub(crate) fn toggle(app: &AppHandle) {
     set_collapsed(app, !collapsed);
 }
 
+/// Expands the bar while temporarily taking over the frontmost app's menu
+/// area. Switching to a regular app shows TuckBar's short menu in place of the
+/// wide application menu, making icons hidden by that menu reachable without
+/// moving any status item. Collapsing restores the previous app and the
+/// accessory policy while TuckBar is still frontmost.
+pub(crate) fn expand_with_reclaim(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        // The settings window already makes TuckBar a regular, focused app;
+        // expanding from there must not take focus away from that window.
+        if app.get_webview_window("main").is_some() {
+            set_collapsed(app, false);
+            return;
+        }
+        let app = app.clone();
+        let _ = app.clone().run_on_main_thread(move || {
+            use objc2::MainThreadMarker;
+
+            if MainThreadMarker::new().is_none() {
+                return;
+            }
+            if app.get_webview_window("main").is_some() {
+                set_collapsed(&app, false);
+                return;
+            }
+            let own_pid = std::process::id() as i32;
+            let frontmost = frontmost_pid();
+            let was_collapsed = state().collapsed;
+            if frontmost != Some(own_pid) {
+                {
+                    let mut state = state();
+                    state.reclaiming = true;
+                    state.previous_frontmost_pid = frontmost;
+                }
+                activate_self();
+            }
+            set_collapsed(&app, false);
+            if !was_collapsed {
+                // An already-expanded bar owns a pending auto-fold timer;
+                // restart it so the reclaimed space is not folded right away.
+                restart_auto_collapse(&app);
+            }
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    set_collapsed(app, false);
+}
+
+/// Restarts a pending auto-fold countdown after an already-expanded bar
+/// enters the temporary reclaim mode.
+#[cfg(target_os = "macos")]
+fn restart_auto_collapse(app: &AppHandle) {
+    let generation = {
+        let mut state = state();
+        state.generation = state.generation.wrapping_add(1);
+        state.generation
+    };
+    schedule_auto_collapse(app, generation);
+}
+
+/// The previous app is restored only when TuckBar is still the active app.
+/// If the user switched anywhere else meanwhile, collapsing must not steal
+/// activation back.
+#[cfg(any(target_os = "macos", test))]
+fn restore_target(frontmost: Option<i32>, previous: Option<i32>, own: i32) -> Option<i32> {
+    let previous = previous?;
+    (frontmost == Some(own) && previous != own).then_some(previous)
+}
+
+#[cfg(target_os = "macos")]
+#[allow(deprecated)]
+fn finish_reclaim(app: &AppHandle) {
+    let previous = {
+        let mut state = state();
+        if !state.reclaiming {
+            return;
+        }
+        state.reclaiming = false;
+        state.previous_frontmost_pid.take()
+    };
+    if app.get_webview_window("main").is_some() {
+        // The settings window needs the regular policy and owns focus.
+        return;
+    }
+    let own_pid = std::process::id() as i32;
+    if let Some(target) = restore_target(frontmost_pid(), previous, own_pid) {
+        use objc2::MainThreadMarker;
+        use objc2_app_kit::{NSApplication, NSApplicationActivationOptions, NSRunningApplication};
+
+        if let Some(application) =
+            NSRunningApplication::runningApplicationWithProcessIdentifier(target)
+        {
+            if objc2::available!(macos = 14.0, ..) {
+                if let Some(marker) = MainThreadMarker::new() {
+                    let current = NSRunningApplication::currentApplication();
+                    let app = NSApplication::sharedApplication(marker);
+                    app.yieldActivationToApplication(&application);
+                    application.activateFromApplication_options(
+                        &current,
+                        NSApplicationActivationOptions::empty(),
+                    );
+                }
+            } else {
+                #[allow(deprecated)]
+                application
+                    .activateWithOptions(NSApplicationActivationOptions::ActivateIgnoringOtherApps);
+            }
+        }
+    }
+    restore_accessory_policy();
+}
+
+/// True while the option key is part of the click being handled. Tray events
+/// are delivered on the main thread; a non-main callback falls back to the
+/// normal toggle.
+#[cfg(target_os = "macos")]
+fn option_pressed() -> bool {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSEvent, NSEventModifierFlags};
+
+    if MainThreadMarker::new().is_none() {
+        return false;
+    }
+    NSEvent::modifierFlags_class().contains(NSEventModifierFlags::Option)
+}
+
+#[cfg(target_os = "macos")]
+fn frontmost_pid() -> Option<i32> {
+    use objc2_app_kit::NSWorkspace;
+
+    NSWorkspace::sharedWorkspace()
+        .frontmostApplication()
+        .map(|application| application.processIdentifier() as i32)
+}
+
+#[cfg(target_os = "macos")]
+#[allow(deprecated)]
+fn activate_self() {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
+
+    let Some(marker) = MainThreadMarker::new() else {
+        return;
+    };
+    let application = NSApplication::sharedApplication(marker);
+    // An accessory app has no menu bar, so switch to the regular policy for
+    // the temporary space reclaim. The Dock icon is visible only until the
+    // bar folds again.
+    application.setActivationPolicy(NSApplicationActivationPolicy::Regular);
+    if objc2::available!(macos = 14.0, ..) {
+        application.activate();
+    } else {
+        #[allow(deprecated)]
+        application.activateIgnoringOtherApps(true);
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn restore_accessory_policy() {
+    use objc2::MainThreadMarker;
+    use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy};
+
+    let Some(marker) = MainThreadMarker::new() else {
+        return;
+    };
+    NSApplication::sharedApplication(marker)
+        .setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+}
+
 /// Temporarily suppresses auto-collapse. The pause is runtime-only and resets
 /// when the app relaunches; a later manual toggle can still fold the bar.
 pub(crate) fn pause_auto_collapse(app: &AppHandle) {
@@ -274,6 +472,10 @@ fn apply_visual(app: &AppHandle, collapsed: bool) {
             };
             let icon = tauri::image::Image::new(bytes, 44, 44);
             let _ = tray.set_icon_with_as_template(Some(icon), true);
+        }
+        if collapsed {
+            #[cfg(target_os = "macos")]
+            finish_reclaim(&app);
         }
     });
 }
@@ -384,6 +586,7 @@ fn set_separator_visible(visible: bool) {
 pub struct TrayLabels {
     pub expand: Option<String>,
     pub collapse: Option<String>,
+    pub reclaim: Option<String>,
     pub pause: Option<String>,
     pub settings: Option<String>,
     pub quit: Option<String>,
@@ -401,6 +604,13 @@ fn tray_menu(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<Menu<Wry>> {
         app,
         "tuckbar:collapse",
         labels.collapse.as_deref().unwrap_or("收起图标"),
+        true,
+        None::<&str>,
+    )?;
+    let reclaim = MenuItem::with_id(
+        app,
+        "tuckbar:reclaim",
+        labels.reclaim.as_deref().unwrap_or("展开并临时腾出空间"),
         true,
         None::<&str>,
     )?;
@@ -432,6 +642,7 @@ fn tray_menu(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<Menu<Wry>> {
         &[
             &expand,
             &collapse,
+            &reclaim,
             &pause,
             &first_separator,
             &settings,
@@ -457,6 +668,7 @@ pub fn sync_tray_menu(app: AppHandle, labels: TrayLabels) -> Result<(), String> 
     if [
         labels.expand.as_deref(),
         labels.collapse.as_deref(),
+        labels.reclaim.as_deref(),
         labels.pause.as_deref(),
         labels.settings.as_deref(),
         labels.quit.as_deref(),
@@ -476,4 +688,18 @@ pub fn sync_tray_menu(app: AppHandle, labels: TrayLabels) -> Result<(), String> 
             .map_err(|error| error.to_string())?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::restore_target;
+
+    #[test]
+    fn restores_the_previous_app_only_while_this_app_is_frontmost() {
+        assert_eq!(restore_target(Some(7), Some(9), 7), Some(9));
+        assert_eq!(restore_target(None, Some(9), 7), None);
+        assert_eq!(restore_target(Some(9), Some(7), 7), None);
+        assert_eq!(restore_target(Some(7), Some(7), 7), None);
+        assert_eq!(restore_target(Some(7), None, 7), None);
+    }
 }

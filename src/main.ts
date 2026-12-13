@@ -114,6 +114,7 @@ function syncNativeMenu(force = false) {
       await api.syncTrayMenu({
         expand: t('展开图标'),
         collapse: t('收起图标'),
+        reclaim: t('临时腾出空间'),
         pause: t('暂停自动收起'),
         settings: t('打开设置'),
         quit: t('退出应用', { name: info.name }),
@@ -169,6 +170,7 @@ function menuPage() {
       <h2>${h(t('调整收纳范围'))}</h2>
       <p>${h(native ? t('收纳范围说明') : t('浏览器不支持菜单栏'))}</p>
       ${native ? `<p class="guide-hint">${h(t('收纳范围提示'))}</p>` : ''}
+      ${native && info.platform === 'macos' ? `<p class="guide-hint">${h(t('临时腾出空间说明'))}</p>` : ''}
     </section>
   </section>`
 }

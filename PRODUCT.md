@@ -19,7 +19,11 @@ icons to the right stay visible. The arrow is the only visible status item and m
 boundary; an invisible spacer status item sits immediately to its left, carries the fold width and
 is hidden whenever the bar is expanded, so no separator line or blank slot is shown. Before each fold
 the spacer is aligned to the arrow's saved position, then hidden again on expansion. The arrow
-toggles folding. The guide explains the ⌘-drag gesture; the app restores status item visibility if
+toggles folding. When a wide application menu still covers folded icons, an option-click temporarily
+switches the app to the regular activation policy so its short menu frees the area (showing a brief
+Dock icon); collapsing returns activation to the previous app and the accessory policy while TuckBar
+is still frontmost, without an additional permission. The guide explains
+the ⌘-drag gesture; the app restores status item visibility if
 one is dragged off the bar. Auto-fold waits a configurable 5–60 seconds after expansion and never
 runs an idle timer.
 

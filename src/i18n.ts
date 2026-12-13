@@ -112,6 +112,9 @@ const zh = {
   调整收纳范围: '调整收纳范围',
   收纳范围说明: '按住 ⌘ 拖动箭头到目标位置。箭头左侧的图标会在收起时隐藏，右侧的保持可见。',
   收纳范围提示: '箭头本身就是折叠标记；把图标拖到箭头左边即可一起收起。',
+  临时腾出空间: '展开并临时腾出空间',
+  临时腾出空间说明:
+    '当前台应用的菜单太宽、图标被挡住时，按住 ⌥ 点击箭头可临时腾出空间（期间 TuckBar 会短暂出现在 Dock 中）；收起后恢复原应用。',
   自动收起: '自动收起',
   自动收起说明: '展开后等待一段时间，自动把图标重新收起来。',
   启动时收起: '启动时收起',
@@ -242,6 +245,9 @@ const en: Record<Key, string> = {
   收纳范围说明:
     'Hold ⌘ and drag the arrow into place. Everything left of it folds when collapsed; everything right stays visible.',
   收纳范围提示: 'The arrow itself is the fold marker; drag icons left of it to fold them.',
+  临时腾出空间: 'Expand and free up space',
+  临时腾出空间说明:
+    'When the front app’s menus hide icons, hold ⌥ and click the arrow to free space temporarily (TuckBar briefly appears in the Dock); folding restores the previous app.',
   自动收起: 'Auto-fold',
   自动收起说明: 'Fold the icons again after the bar has been expanded for a while.',
   启动时收起: 'Start collapsed',
@@ -373,6 +379,9 @@ const ja: Record<Key, string> = {
   收纳范围说明:
     '⌘ を押しながら矢印を目的の位置へドラッグします。矢印より左のアイコンが収納され、右側は表示されたままです。',
   收纳范围提示: '矢印自体が収納の目印です。矢印の左へアイコンを移すと一緒に収納されます。',
+  临时腾出空间: '展開してスペースを一時的に空ける',
+  临时腾出空间说明:
+    '前面のアプリのメニューが広くアイコンが隠れるときは、⌥ を押しながら矢印をクリックすると一時的にスペースを空けられます（この間 TuckBar は Dock に一時表示されます）。収納すると元のアプリに戻ります。',
   自动收起: '自動収納',
   自动收起说明: '展開してしばらくすると、アイコンを自動で収納します。',
   启动时收起: '起動時に収納',
@@ -501,6 +510,9 @@ const tw: Record<Key, string> = {
   调整收纳范围: '調整收納範圍',
   收纳范围说明: '按住 ⌘ 拖動箭頭到目標位置。箭頭左側的圖示會在收起時隱藏，右側的保持可見。',
   收纳范围提示: '箭頭本身就是折疊標記；把圖示拖到箭頭左邊即可一起收起。',
+  临时腾出空间: '展開並暫時騰出空間',
+  临时腾出空间说明:
+    '目前應用的選單太寬、圖示被擋住時，按住 ⌥ 點擊箭頭可暫時騰出空間（期間 TuckBar 會短暫出現在 Dock 中）；收起後恢復原應用。',
   自动收起: '自動收起',
   自动收起说明: '展開後等待一段時間，自動把圖示重新收起來。',
   启动时收起: '啟動時收起',
@@ -631,6 +643,9 @@ const ko: Record<Key, string> = {
   收纳范围说明:
     '⌘ 키를 누른 채 화살표를 원하는 위치로 드래그하세요. 화살표 왼쪽의 아이콘은 접히고, 오른쪽 아이콘은 그대로 표시됩니다.',
   收纳范围提示: '화살표 자체가 접기 표시입니다. 화살표 왼쪽으로 아이콘을 옮기면 함께 접힙니다.',
+  临时腾出空间: '펼치고 공간을 잠시 확보',
+  临时腾出空间说明:
+    '앞쪽 앱의 메뉴가 넓어 아이콘이 가려지면 ⌥를 누른 채 화살표를 클릭해 잠시 공간을 확보하세요(TuckBar가 잠시 Dock에 표시됩니다). 접으면 원래 앱으로 돌아갑니다.',
   自动收起: '자동 접기',
   自动收起说明: '펼친 뒤 일정 시간이 지나면 아이콘을 다시 접습니다.',
   启动时收起: '시작할 때 접기',
@@ -762,6 +777,9 @@ const ru: Record<Key, string> = {
   收纳范围说明:
     'Удерживайте ⌘ и перетащите стрелку на место. Всё левее стрелки сворачивается, всё правее остаётся видимым.',
   收纳范围提示: 'Сама стрелка служит меткой сворачивания; перетащите значки левее неё.',
+  临时腾出空间: 'Развернуть и временно освободить место',
+  临时腾出空间说明:
+    'Если меню активного приложения скрывает значки, нажмите на стрелку с ⌥, чтобы временно освободить место (TuckBar ненадолго появится в Dock); при сворачивании предыдущее приложение восстановится.',
   自动收起: 'Автосвёртывание',
   自动收起说明: 'Через некоторое время после разворачивания значки снова сворачиваются.',
   启动时收起: 'Сворачивать при запуске',
@@ -895,6 +913,9 @@ const fr: Record<Key, string> = {
     'Maintenez ⌘ et faites glisser la flèche à l’endroit voulu. Tout ce qui est à gauche de la flèche est replié ; le reste reste visible.',
   收纳范围提示:
     'La flèche elle-même marque la limite ; placez les icônes à sa gauche pour les replier.',
+  临时腾出空间: 'Déployer et libérer de l’espace',
+  临时腾出空间说明:
+    'Si les menus de l’app active masquent des icônes, maintenez ⌥ en cliquant sur la flèche pour libérer de l’espace (TuckBar apparaît brièvement dans le Dock) ; le repli rend la main à l’app précédente.',
   自动收起: 'Repli automatique',
   自动收起说明: 'Replie les icônes après un moment une fois la barre déployée.',
   启动时收起: 'Replier au démarrage',
@@ -1028,6 +1049,9 @@ const es: Record<Key, string> = {
   收纳范围说明:
     'Mantén ⌘ y arrastra la flecha al lugar deseado. Todo lo que queda a la izquierda de la flecha se pliega; lo de la derecha sigue visible.',
   收纳范围提示: 'La propia flecha marca el límite; mueve los iconos a su izquierda para plegarlos.',
+  临时腾出空间: 'Desplegar y liberar espacio',
+  临时腾出空间说明:
+    'Si los menús de la app activa ocultan iconos, mantén ⌥ y haz clic en la flecha para liberar espacio (TuckBar aparece brevemente en el Dock); al plegar se restaura la app anterior.',
   自动收起: 'Plegado automático',
   自动收起说明: 'Vuelve a plegar los iconos tras un tiempo con la barra desplegada.',
   启动时收起: 'Plegar al iniciar',
