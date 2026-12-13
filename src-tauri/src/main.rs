@@ -23,6 +23,8 @@ fn app_info(app: tauri::AppHandle) -> Value {
 
 #[tauri::command]
 fn restart_app(app: tauri::AppHandle) {
+    #[cfg(target_os = "macos")]
+    menubar::save_arrow_position();
     app.restart()
 }
 
@@ -107,6 +109,8 @@ pub(crate) fn open_settings(app: &AppHandle) {
 /// preference writes finish before the process exits.
 fn quit_app(app: &AppHandle) {
     QUITTING.store(true, Ordering::SeqCst);
+    #[cfg(target_os = "macos")]
+    menubar::save_arrow_position();
     if let Some(window) = app.get_webview_window("main") {
         let _ = window.close();
     } else {
@@ -188,8 +192,6 @@ fn main() {
         .on_menu_event(|app, event| match event.id().as_ref() {
             "shell:quit" | "tuckbar:quit" => quit_app(app),
             "tuckbar:settings" => open_settings(app),
-            "tuckbar:expand" => menubar::set_collapsed(app, false),
-            "tuckbar:collapse" => menubar::set_collapsed(app, true),
             "tuckbar:reclaim" => menubar::expand_with_reclaim(app),
             "tuckbar:pause" => menubar::pause_auto_collapse(app),
             _ => {}

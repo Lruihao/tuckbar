@@ -34,6 +34,16 @@ const EXPANDED_LENGTH: f64 = 1.0;
 const COLLAPSED_LENGTH: f64 = 10_000.0;
 pub const DEFAULT_DELAY_SECONDS: u64 = 10;
 pub const ALLOWED_DELAY_SECONDS: [u64; 5] = [5, 10, 20, 30, 60];
+#[cfg(target_os = "macos")]
+const ARROW_AUTOSAVE_NAME: &str = "tuckbar.arrow";
+#[cfg(target_os = "macos")]
+const ARROW_POSITION_KEY: &str = "NSStatusItem Preferred Position tuckbar.arrow";
+#[cfg(target_os = "macos")]
+const LEGACY_ARROW_POSITION_KEY: &str = "NSStatusItem Preferred Position Item-0";
+#[cfg(target_os = "macos")]
+const ARROW_POSITION_BACKUP_KEY: &str = "tuckbar.arrowPosition";
+#[cfg(target_os = "macos")]
+const ARROW_EXIT_PENDING_KEY: &str = "tuckbar.arrowExitPending";
 
 #[derive(Clone, Copy, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -96,6 +106,8 @@ pub(crate) fn reclaiming() -> bool {
 /// launch stays expanded so the guide explains the arrow; later launches fold
 /// immediately unless the user disabled the launch fold.
 pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
+    #[cfg(target_os = "macos")]
+    prepare_arrow_position();
     let menu = tray_menu(app, &TrayLabels::default())?;
     let icon = tauri::image::Image::new(include_bytes!("../icons/tray-expanded.rgba"), 44, 44);
     TrayIconBuilder::with_id(TRAY_ID)
@@ -124,6 +136,8 @@ pub fn setup(app: &AppHandle, first_launch: bool) -> tauri::Result<()> {
         })
         .build(app)?;
 
+    #[cfg(target_os = "macos")]
+    configure_arrow_autosave(app);
     #[cfg(target_os = "macos")]
     align_separator_to_arrow();
     #[cfg(target_os = "macos")]
@@ -480,6 +494,88 @@ fn apply_visual(app: &AppHandle, collapsed: bool) {
     });
 }
 
+/// Picks the user-set arrow position. The backup lives in our own defaults
+/// and survives the system deleting `NSStatusItem Preferred Position` when the
+/// tray item is torn down for an update restart.
+#[cfg(any(target_os = "macos", test))]
+fn choose_arrow_position(backup: f64, current: f64, legacy: f64) -> Option<f64> {
+    [backup, current, legacy]
+        .into_iter()
+        .find(|value| value.is_finite() && *value > 0.0)
+}
+
+/// Restores the backed-up arrow position before the tray item is created.
+/// Tauri creates the item before the explicit autosave name is applied, so the
+/// legacy key is written too; that keeps the first launch after migration in
+/// the user's position. The new key takes over after the explicit name is set.
+#[cfg(target_os = "macos")]
+fn prepare_arrow_position() {
+    use objc2_foundation::{NSString, NSUserDefaults};
+
+    let defaults = NSUserDefaults::standardUserDefaults();
+    let backup = defaults.doubleForKey(&NSString::from_str(ARROW_POSITION_BACKUP_KEY));
+    let current = defaults.doubleForKey(&NSString::from_str(ARROW_POSITION_KEY));
+    let legacy = defaults.doubleForKey(&NSString::from_str(LEGACY_ARROW_POSITION_KEY));
+    // A graceful quit/restart marks the backup as authoritative because
+    // Tauri's cleanup can make macOS drop or default the system key. After a
+    // crash the current system key is newer than the backup.
+    let pending = defaults.boolForKey(&NSString::from_str(ARROW_EXIT_PENDING_KEY));
+    let position = if pending {
+        choose_arrow_position(backup, current, legacy)
+    } else {
+        choose_arrow_position(0.0, current, legacy)
+            .or_else(|| choose_arrow_position(backup, 0.0, 0.0))
+    };
+    let pending_key = NSString::from_str(ARROW_EXIT_PENDING_KEY);
+    let Some(position) = position else {
+        defaults.setBool_forKey(false, &pending_key);
+        #[allow(deprecated)]
+        let _ = defaults.synchronize();
+        return;
+    };
+    defaults.setDouble_forKey(position, &NSString::from_str(ARROW_POSITION_KEY));
+    defaults.setDouble_forKey(position, &NSString::from_str(LEGACY_ARROW_POSITION_KEY));
+    defaults.setDouble_forKey(position, &NSString::from_str(ARROW_POSITION_BACKUP_KEY));
+    defaults.setBool_forKey(false, &pending_key);
+    #[allow(deprecated)]
+    let _ = defaults.synchronize();
+}
+
+/// Gives the tray arrow a stable autosave key instead of Tauri's implicit
+/// creation-order key, so its position cannot swap with another item later.
+#[cfg(target_os = "macos")]
+fn configure_arrow_autosave(app: &AppHandle) {
+    use objc2_foundation::NSString;
+
+    let Some(tray) = app.tray_by_id(TRAY_ID) else {
+        return;
+    };
+    let _ = tray.with_inner_tray_icon(|inner| {
+        if let Some(item) = inner.ns_status_item() {
+            item.setAutosaveName(Some(&NSString::from_str(ARROW_AUTOSAVE_NAME)));
+        }
+    });
+}
+
+/// Snapshots the current arrow position before quit/restart. macOS clears the
+/// system position key when the tray item is removed during Tauri's cleanup;
+/// the backup restores the boundary on the next launch.
+#[cfg(target_os = "macos")]
+pub(crate) fn save_arrow_position() {
+    use objc2_foundation::{NSString, NSUserDefaults};
+
+    let defaults = NSUserDefaults::standardUserDefaults();
+    let current = defaults.doubleForKey(&NSString::from_str(ARROW_POSITION_KEY));
+    let legacy = defaults.doubleForKey(&NSString::from_str(LEGACY_ARROW_POSITION_KEY));
+    let Some(position) = choose_arrow_position(0.0, current, legacy) else {
+        return;
+    };
+    defaults.setDouble_forKey(position, &NSString::from_str(ARROW_POSITION_BACKUP_KEY));
+    defaults.setBool_forKey(true, &NSString::from_str(ARROW_EXIT_PENDING_KEY));
+    #[allow(deprecated)]
+    let _ = defaults.synchronize();
+}
+
 /// The status bar places a newly created spacer at the far left unless its
 /// saved position says otherwise. Ordering values decrease to the right, so a
 /// small offset above the arrow's value puts the spacer against the arrow's
@@ -490,10 +586,9 @@ fn align_separator_to_arrow() {
     use objc2_foundation::{NSString, NSUserDefaults};
 
     let defaults = NSUserDefaults::standardUserDefaults();
-    let arrow = defaults.doubleForKey(&NSString::from_str(
-        "NSStatusItem Preferred Position Item-0",
-    ));
-    if arrow > 0.0 {
+    let current = defaults.doubleForKey(&NSString::from_str(ARROW_POSITION_KEY));
+    let legacy = defaults.doubleForKey(&NSString::from_str(LEGACY_ARROW_POSITION_KEY));
+    if let Some(arrow) = choose_arrow_position(0.0, current, legacy) {
         defaults.setDouble_forKey(
             arrow + 2.0,
             &NSString::from_str("NSStatusItem Preferred Position tuckbar.separator"),
@@ -584,8 +679,6 @@ fn set_separator_visible(visible: bool) {
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct TrayLabels {
-    pub expand: Option<String>,
-    pub collapse: Option<String>,
     pub reclaim: Option<String>,
     pub pause: Option<String>,
     pub settings: Option<String>,
@@ -593,20 +686,6 @@ pub struct TrayLabels {
 }
 
 fn tray_menu(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<Menu<Wry>> {
-    let expand = MenuItem::with_id(
-        app,
-        "tuckbar:expand",
-        labels.expand.as_deref().unwrap_or("展开图标"),
-        true,
-        None::<&str>,
-    )?;
-    let collapse = MenuItem::with_id(
-        app,
-        "tuckbar:collapse",
-        labels.collapse.as_deref().unwrap_or("收起图标"),
-        true,
-        None::<&str>,
-    )?;
     let reclaim = MenuItem::with_id(
         app,
         "tuckbar:reclaim",
@@ -640,8 +719,6 @@ fn tray_menu(app: &AppHandle, labels: &TrayLabels) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(
         app,
         &[
-            &expand,
-            &collapse,
             &reclaim,
             &pause,
             &first_separator,
@@ -666,8 +743,6 @@ pub fn toggle_menubar(app: AppHandle) -> MenubarState {
 #[tauri::command]
 pub fn sync_tray_menu(app: AppHandle, labels: TrayLabels) -> Result<(), String> {
     if [
-        labels.expand.as_deref(),
-        labels.collapse.as_deref(),
         labels.reclaim.as_deref(),
         labels.pause.as_deref(),
         labels.settings.as_deref(),
@@ -692,7 +767,7 @@ pub fn sync_tray_menu(app: AppHandle, labels: TrayLabels) -> Result<(), String> 
 
 #[cfg(test)]
 mod tests {
-    use super::restore_target;
+    use super::{choose_arrow_position, restore_target};
 
     #[test]
     fn restores_the_previous_app_only_while_this_app_is_frontmost() {
@@ -701,5 +776,14 @@ mod tests {
         assert_eq!(restore_target(Some(9), Some(7), 7), None);
         assert_eq!(restore_target(Some(7), Some(7), 7), None);
         assert_eq!(restore_target(Some(7), None, 7), None);
+    }
+
+    #[test]
+    fn prefers_the_backed_up_arrow_position() {
+        assert_eq!(choose_arrow_position(433.0, 500.0, 600.0), Some(433.0));
+        assert_eq!(choose_arrow_position(0.0, 500.0, 600.0), Some(500.0));
+        assert_eq!(choose_arrow_position(0.0, 0.0, 600.0), Some(600.0));
+        assert_eq!(choose_arrow_position(0.0, 0.0, 0.0), None);
+        assert_eq!(choose_arrow_position(f64::NAN, 500.0, 0.0), Some(500.0));
     }
 }

@@ -112,8 +112,6 @@ function syncNativeMenu(force = false) {
         close: t('关闭'),
       })
       await api.syncTrayMenu({
-        expand: t('展开图标'),
-        collapse: t('收起图标'),
         reclaim: t('临时腾出空间'),
         pause: t('暂停自动收起'),
         settings: t('打开设置'),

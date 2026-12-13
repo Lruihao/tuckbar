@@ -37,7 +37,8 @@ how to adjust the boundary by ⌘-dragging the arrow.
   does not rely on the native menu bar visibility APIs introduced in macOS 27.
 - The arrow itself is the fold marker: icons to its left hide when collapsed, while icons to its right
   stay visible. Before every fold the spacer is aligned to the arrow's saved position. Both status item
-  positions are persisted by macOS, so dragging the arrow moves the boundary with it.
+  positions are persisted by macOS with a stable key and a local backup, so dragging the arrow moves
+  the boundary and update restarts keep it.
 - If the active app's menus still cover folded icons, hold ⌥ while clicking the arrow (or choose the
   tray's space action) to temporarily switch TuckBar to the regular activation policy; its short menu
   frees the area and TuckBar appears briefly in the Dock. Collapsing restores the previous app and
@@ -49,8 +50,8 @@ how to adjust the boundary by ⌘-dragging the arrow.
    opens on first launch.
 2. Hold ⌘ and drag the arrow into place: icons to its left hide when collapsed, icons to its right stay
    visible.
-3. Click the arrow to collapse or expand. Right-click it for expand/collapse, temporary space, a
-   30-minute auto-fold pause, Settings, or Quit.
+3. Click the arrow to collapse or expand. Right-click it for temporary space, a 30-minute auto-fold
+   pause, Settings, or Quit.
 4. Adjust auto-fold, the delay, launch at login, the launch fold, and the optional ⌥⌘T global shortcut
    in Settings → General.
 

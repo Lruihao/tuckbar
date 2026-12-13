@@ -91,9 +91,10 @@ expanded the spacer is hidden, so the menu bar shows only the arrow — no separ
 slot. Before each fold the spacer is aligned to the arrow's current saved position, shown and set to
 10,000 pt, pushing every item left of it outside the visible bar; expanding restores the minimum slot
 and hides the spacer again. The arrow itself is the fold boundary marker. Both positions are autosaved
-so relaunches keep the user's chosen layout, and an arrow dragged to a new position carries the
-boundary with it. The arrow's own click toggles folding; its right-click menu holds expand, collapse, a 30-minute
-auto-fold pause, Settings and Quit. An optional ⌥⌘T global shortcut registered through the official
+with a stable arrow key and a local position backup, so relaunches and update restarts that tear down
+the tray item keep the user's chosen layout, and an arrow dragged to a new position carries the
+boundary with it. The arrow's own click toggles folding; its right-click menu holds a temporary-space
+action, a 30-minute auto-fold pause, Settings and Quit. An optional ⌥⌘T global shortcut registered through the official
 global-shortcut plugin toggles folding from any app. When the frontmost app's menus still cover
 folded icons, an option-click or the tray's temporary-space action switches to the regular activation
 policy and activates the app: its short menu frees the menu bar area without moving any status item,

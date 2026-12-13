@@ -33,8 +33,6 @@ export type NativeMenuLabels = Record<
   string
 >
 export type TrayMenuLabels = {
-  expand: string
-  collapse: string
   reclaim: string
   pause: string
   settings: string
