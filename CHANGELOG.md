@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- 新增“展开并临时腾出空间”：前台应用菜单较宽、折叠图标被挡住时，按住 ⌥ 点击箭头或使用托盘菜单，
+  临时切换到 Regular 激活策略，用 TuckBar 的短菜单接管前台菜单栏；期间会短暂显示 Dock 图标，
+  收起时在 TuckBar 仍为前台的情况下恢复原应用和 Accessory 策略。
+
+- chore(release): prepare 0.3.0 (322d101)
+- feat(menubar): reclaim menu bar space on option-click (5e76059)
+- docs(verification): record 0.2.0 (49adf8e)
+- docs(release): archive 0.2.0 (def18da)
+- fix(release): build updater artifacts and resolve the draft publish id (4b0bafb)
+
 ## 0.2.0
 
 - 新增全局快捷键开关（⌥⌘T），可在任意应用中收起或展开菜单栏图标。

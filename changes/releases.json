@@ -1,5 +1,11 @@
 [
   {
+    "version": "0.3.0",
+    "sha": "322d10183d3eb94e0be8056b030bcaa1c14500ad",
+    "date": "2026-12-13T09:55:23.006Z",
+    "notes": "- 新增“展开并临时腾出空间”：前台应用菜单较宽、折叠图标被挡住时，按住 ⌥ 点击箭头或使用托盘菜单，\n  临时切换到 Regular 激活策略，用 TuckBar 的短菜单接管前台菜单栏；期间会短暂显示 Dock 图标，\n  收起时在 TuckBar 仍为前台的情况下恢复原应用和 Accessory 策略。\n\n- chore(release): prepare 0.3.0 (322d101)\n- feat(menubar): reclaim menu bar space on option-click (5e76059)\n- docs(verification): record 0.2.0 (49adf8e)\n- docs(release): archive 0.2.0 (def18da)\n- fix(release): build updater artifacts and resolve the draft publish id (4b0bafb)"
+  },
+  {
     "version": "0.2.0",
     "sha": "ae68201ab8855f7897e12697b0e00ea4571ff580",
     "date": "2026-12-05T05:10:46.399Z",
