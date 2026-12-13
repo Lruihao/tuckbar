@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1
+
+- 修复更新或重启后菜单栏箭头位置丢失：使用稳定的 autosave 名称，并在退出/重启前备份、启动时恢复位置。
+- 托盘菜单移除“展开图标”和“收起图标”；点击箭头即可展开或收起。
+
+- chore(release): prepare 0.3.1 (506b7a3)
+- fix(menubar): preserve the arrow position across restarts (58ca9c1)
+- docs(release): archive v0.3.0 (269b569)
+
 ## 0.3.0
 
 - 新增“展开并临时腾出空间”：前台应用菜单较宽、折叠图标被挡住时，按住 ⌥ 点击箭头或使用托盘菜单，
